@@ -1,0 +1,167 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>music renderer</title>
+<script>
+// Original arrangement of "Jingle Bells" (J. Pierpont, 1857, public domain), synthesised here from
+// scratch with Web Audio: no samples or recordings, so it is free to use in commercial adverts.
+// 120 BPM, 4/4: one bar = 2 s, an eighth note = 0.25 s. Laid out to match the advert's edit:
+//  0–4 intro · 4–36 chorus (16 bars) · 36–38 lift · 38–44 "clock" breakdown · 44–48 final phrase · 48–50 ring-out
+window.render = async function (DUR = 50, SR = 48000) {
+  const ctx = new OfflineAudioContext(2, DUR * SR, SR);
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const E = 0.25; // eighth note
+  const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+  // ── buses: dry + reverb → compressor → out
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -16; comp.ratio.value = 3; comp.attack.value = 0.01; comp.release.value = 0.25;
+  comp.connect(ctx.destination);
+  const master = ctx.createGain(); master.gain.value = 0.85; master.connect(comp);
+  const verb = ctx.createConvolver();
+  const ir = ctx.createBuffer(2, SR * 2.6, SR);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (rnd() * 2 - 1) * Math.pow(1 - i / d.length, 3.2); }
+  verb.buffer = ir;
+  const verbIn = ctx.createGain(); verbIn.gain.value = 0.32; verbIn.connect(verb);
+  const verbOut = ctx.createGain(); verbOut.gain.value = 0.7; verb.connect(verbOut); verbOut.connect(master);
+  const bus = (pan = 0, wet = 1) => { const g = ctx.createGain(); const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(master); const s = ctx.createGain(); s.gain.value = wet; g.connect(s); s.connect(verbIn); return g; };
+  const noiseBuf = ctx.createBuffer(1, SR * 2, SR); { const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = rnd() * 2 - 1; }
+
+  const env = (g, t, a, peak, dec, sus = 0.0001) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(Math.max(sus, 0.0001), t + a + dec); };
+
+  // glockenspiel / music-box bell: inharmonic partials, bright and short
+  const bellBus = bus(0.12, 1.1);
+  function bell(t, m, v = 0.16, len = 1.6) {
+    [[1, 1, len], [2.76, 0.32, len * 0.45], [5.4, 0.14, len * 0.25], [8.93, 0.06, len * 0.15]].forEach(([r, a, d]) => {
+      const o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = hz(m) * r;
+      const g = ctx.createGain(); env(g, t, 0.004, v * a, d); o.connect(g); g.connect(bellBus); o.start(t); o.stop(t + d + 0.1);
+    });
+  }
+  // celesta-ish arpeggio voice
+  const celBus = bus(-0.25, 1.3);
+  function cel(t, m, v = 0.06) {
+    const o = ctx.createOscillator(); o.type = "triangle"; o.frequency.value = hz(m);
+    const o2 = ctx.createOscillator(); o2.type = "sine"; o2.frequency.value = hz(m) * 4;
+    const g = ctx.createGain(); env(g, t, 0.003, v, 0.7); const g2 = ctx.createGain(); env(g2, t, 0.002, v * 0.25, 0.18);
+    o.connect(g); o2.connect(g2); g.connect(celBus); g2.connect(celBus); o.start(t); o2.start(t); o.stop(t + 0.9); o2.stop(t + 0.3);
+  }
+  // warm pad: detuned saws through a soft low-pass
+  const padBus = bus(0, 1.4);
+  function pad(t, chord, len, v = 0.022) {
+    chord.forEach((m, i) => [-7, 7].forEach((det) => {
+      const o = ctx.createOscillator(); o.type = "sawtooth"; o.frequency.value = hz(m); o.detune.value = det + (i % 2 ? 3 : -3);
+      const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 1100; f.Q.value = 0.4;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.5); g.gain.setValueAtTime(v, t + len - 0.3); g.gain.linearRampToValueAtTime(0.0001, t + len + 0.4);
+      o.connect(f); f.connect(g); g.connect(padBus); o.start(t); o.stop(t + len + 0.5);
+    }));
+  }
+  // plucked bass
+  const bassBus = bus(0, 0.15);
+  function bass(t, m, v = 0.24, len = 0.42) {
+    const o = ctx.createOscillator(); o.type = "triangle"; o.frequency.value = hz(m);
+    const o2 = ctx.createOscillator(); o2.type = "sine"; o2.frequency.value = hz(m) / 2;
+    const g = ctx.createGain(); env(g, t, 0.006, v, len); const g2 = ctx.createGain(); env(g2, t, 0.006, v * 0.7, len * 1.2);
+    o.connect(g); o2.connect(g2); g.connect(bassBus); g2.connect(bassBus); o.start(t); o2.start(t); o.stop(t + len + 0.6); o2.stop(t + len + 0.6);
+  }
+  // sleigh bells: a cluster of tiny band-passed noise hits
+  const sleighBus = bus(0.35, 0.6);
+  function sleigh(t, v = 0.05) {
+    for (let k = 0; k < 5; k++) {
+      const s = ctx.createBufferSource(); s.buffer = noiseBuf; const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 7000 + rnd() * 3500; f.Q.value = 6;
+      const g = ctx.createGain(); const tt = t + k * 0.012 + rnd() * 0.01; env(g, tt, 0.002, v * (1 - k * 0.15), 0.09);
+      s.connect(f); f.connect(g); g.connect(sleighBus); s.start(tt, rnd() * 1.5, 0.2);
+    }
+  }
+  // soft kick + brush
+  const drumBus = bus(0, 0.12);
+  function kick(t, v = 0.35) {
+    const o = ctx.createOscillator(); o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.18);
+    const g = ctx.createGain(); env(g, t, 0.003, v, 0.32); o.connect(g); g.connect(drumBus); o.start(t); o.stop(t + 0.45);
+  }
+  function brush(t, v = 0.06) {
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf; const f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 2500;
+    const g = ctx.createGain(); env(g, t, 0.01, v, 0.16); s.connect(f); f.connect(g); g.connect(drumBus); s.start(t, rnd(), 0.3);
+  }
+  function tick(t, hi, v = 0.08) {
+    const o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = hi ? 1850 : 1400;
+    const g = ctx.createGain(); env(g, t, 0.001, v, 0.05); o.connect(g); g.connect(drumBus); o.start(t); o.stop(t + 0.1);
+  }
+  // risers and impacts for the transitions
+  function riser(t, len, v = 0.09) {
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true; const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 2;
+    f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(9000, t + len);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + len); g.gain.linearRampToValueAtTime(0.0001, t + len + 0.05);
+    s.connect(f); f.connect(g); g.connect(bus(0, 1)); s.start(t); s.stop(t + len + 0.1);
+  }
+  function impact(t, v = 0.5) {
+    kick(t, v); const s = ctx.createBufferSource(); s.buffer = noiseBuf; const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 3000;
+    const g = ctx.createGain(); env(g, t, 0.005, 0.12, 1.2); s.connect(f); f.connect(g); g.connect(bus(0, 2)); s.start(t, 0, 1.5);
+  }
+  function sparkleRun(t, notes, step = 0.06, v = 0.05) { notes.forEach((m, i) => cel(t + i * step, m, v)); }
+
+  // ── harmony
+  const G = [55, 59, 62, 67], C = [55, 60, 64, 67], D = [54, 57, 62, 66], D7 = [54, 57, 60, 62], A7 = [55, 57, 61, 64], Em = [52, 55, 59, 64];
+  const roots = new Map([[G, 43], [C, 36], [D, 38], [D7, 38], [A7, 45], [Em, 40]]);
+  const fifths = new Map([[G, 50], [C, 43], [D, 45], [D7, 45], [A7, 52], [Em, 47]]);
+
+  // ── melody (Jingle Bells chorus, G major), [midi, eighths]
+  const JB1 = [[71, 2], [71, 2], [71, 4]], JB3 = [[71, 2], [74, 2], [67, 3], [69, 1]], JB5 = [[72, 2], [72, 2], [72, 3], [72, 1]], JB6 = [[72, 2], [71, 2], [71, 2], [71, 1], [71, 1]];
+  const chorus = [JB1, JB1, JB3, [[71, 8]], JB5, JB6, [[71, 2], [69, 2], [69, 2], [71, 2]], [[69, 4], [74, 4]], JB1, JB1, JB3, [[71, 8]], JB5, JB6, [[74, 2], [74, 2], [72, 2], [69, 2]], [[67, 8]]];
+  const chords = [G, G, G, G, C, G, A7, D, G, G, G, G, C, G, D7, G];
+
+  // intro 0–4: twinkle, sleigh roll, pickup
+  pad(0, G, 4, 0.016);
+  sparkleRun(0.05, [67, 71, 74, 79, 83, 86, 91], 0.07, 0.055);
+  for (let e = 0; e < 8; e++) sleigh(2 + e * E, 0.03 + e * 0.004);
+  sparkleRun(1.0, [79, 83, 86], 0.12, 0.04);
+  bass(2, 43, 0.2, 0.6); bass(3, 50, 0.18); bass(3.5, 47, 0.18);
+  riser(2.2, 1.8, 0.07);
+
+  // chorus 4–36
+  impact(4, 0.45);
+  for (let b = 0; b < 16; b++) {
+    const t = 4 + b * 2, ch = chords[b];
+    pad(t, ch, 2, 0.017);
+    bass(t, roots.get(ch)); bass(t + 1, fifths.get(ch), 0.2);
+    for (let q = 0; q < 4; q++) { kick(t + q * 0.5, q % 2 ? 0.0001 : 0.22); if (q % 2) brush(t + q * 0.5, 0.05); }
+    for (let e = 0; e < 8; e++) { sleigh(t + e * E, e % 2 ? 0.026 : 0.04); }
+    // off-beat celesta chord tones
+    for (let e = 1; e < 8; e += 2) cel(t + e * E, ch[(e >> 1) % 4] + 12, 0.028);
+    let p = t; for (const [m, len] of chorus[b]) { if (m) bell(p, m + 12, 0.13, Math.min(1.8, len * E * 2.2)); p += len * E; }
+  }
+
+  // lift 36–38
+  pad(36, D, 2, 0.02); bass(36, 38, 0.22, 0.9); riser(36, 2, 0.08);
+  for (let e = 0; e < 8; e++) cel(36 + e * E, [62, 66, 69, 74, 78, 81, 86, 90][e], 0.035);
+
+  // breakdown 38–44: softer, with a ticking clock for urgency
+  impact(38, 0.3);
+  [[Em, 38], [C, 40], [D, 42]].forEach(([ch, t]) => { pad(t, ch, 2, 0.022); bass(t, roots.get(ch) + 12 > 50 ? roots.get(ch) : roots.get(ch) + 12, 0.2, 1.2); });
+  for (let q = 0; q < 12; q++) tick(38 + q * 0.5, q % 2 === 0, 0.07);
+  bell(38.0, 83, 0.07, 1.6); bell(40.0, 84, 0.07, 1.6); bell(42.0, 86, 0.08, 1.6);
+  for (let e = 0; e < 8; e++) sleigh(42 + e * E, 0.012 + e * 0.006);
+  riser(42.4, 1.6, 0.09);
+
+  // final phrase 44–48 ("…one-horse open sleigh") and the ring-out
+  impact(44, 0.5);
+  pad(44, D7, 2, 0.02); pad(46, G, 4, 0.02);
+  bass(44, 38); bass(45, 45, 0.2); bass(46, 43, 0.26, 1.6);
+  for (let e = 0; e < 8; e++) sleigh(44 + e * E, e % 2 ? 0.026 : 0.04);
+  kick(44, 0.22); brush(44.5); kick(45, 0.22); brush(45.5);
+  let p = 44; for (const [m, len] of [[74, 2], [74, 2], [72, 2], [69, 2], [67, 8]]) { bell(p, m + 12, 0.14, len === 8 ? 3.4 : 1); p += len * E; }
+  [67, 71, 74, 79].forEach((m) => bell(46, m + 12, 0.05, 3.4));
+  sparkleRun(46.1, [79, 83, 86, 91, 95, 98], 0.08, 0.04);
+  for (let e = 0; e < 4; e++) sleigh(46 + e * 0.12, 0.04 - e * 0.008);
+
+  const buf = await ctx.startRendering();
+  // → 16-bit WAV (base64)
+  const L = buf.getChannelData(0), R = buf.getChannelData(1), n = L.length;
+  const ab = new ArrayBuffer(44 + n * 4), dv = new DataView(ab);
+  const ws = (o, s) => [...s].forEach((c, i) => dv.setUint8(o + i, c.charCodeAt(0)));
+  ws(0, "RIFF"); dv.setUint32(4, 36 + n * 4, true); ws(8, "WAVE"); ws(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 2, true);
+  dv.setUint32(24, SR, true); dv.setUint32(28, SR * 4, true); dv.setUint16(32, 4, true); dv.setUint16(34, 16, true); ws(36, "data"); dv.setUint32(40, n * 4, true);
+  for (let i = 0; i < n; i++) { dv.setInt16(44 + i * 4, Math.max(-1, Math.min(1, L[i])) * 32767, true); dv.setInt16(46 + i * 4, Math.max(-1, Math.min(1, R[i])) * 32767, true); }
+  let s = ""; const u8 = new Uint8Array(ab); for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  return btoa(s);
+};
+</script>
