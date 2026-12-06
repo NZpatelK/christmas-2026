@@ -1,8 +1,17 @@
 # Christmas · greetings & gifts
 
+**Live at https://christmas-2026-nz.vercel.app**
+
 An interactive Christmas website: a festive welcome, a heartfelt "spirit of Christmas" section, and a card & gift maker that creates a unique link. The person who receives it opens a wrapped present or a sealed envelope, sees the gift and the card, and can send a reply.
 
-> **This site is only here for Christmas 2026.** All cards and replies are deleted on **31 December 2026**, and the website stops serving cards and taking new ones from 1 January 2027 (`CLOSES_AT` in `src/lib/cards.ts`). Visitors are reminded on the homepage, the share step, the card itself and the inbox, and can **save their card as a picture** to keep.
+> **This site is only here for Christmas 2026.** It closes at **midnight on 31 December 2026 (NZ time)** (`CLOSES_AT` in `src/lib/cards.ts`). At that moment:
+>
+> - **every card and reply is wiped automatically**: Vercel Cron calls `/api/cron/wipe` (see `vercel.json`), and the closed page calls it again as a backstop. Optionally, `supabase/auto-wipe.sql` schedules the same wipe inside Supabase;
+> - the whole site shuts down (`src/proxy.ts`): every address shows only the **"Santa's Post Office is closed · farewell & thank you!"** sign, and every API answers 410 Gone, so no card, reply or inbox can be reached or made. Only the wipe itself keeps working.
+>
+> Before then, a notice from **Santa's Post Office** hangs in the homepage hero ("Open for Christmas only"). From **26 December** (midnight, NZ time; `COUNTDOWN_FROM`) it becomes the **"Last post call!"** closing-down announcement with a live days / hours / minutes / seconds countdown, and visitors are reminded on the share step, the card itself and the inbox that they can **save their card as a picture** to keep.
+>
+> To try the closed site locally: `TEST_CLOSES_AT=1 npx next start` (ignored on the live site). Use a test database (`DATABASE_PATH=/tmp/test.db`), because the wipe is real.
 
 ## What's inside
 

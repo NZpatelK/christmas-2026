@@ -119,8 +119,11 @@ export const SEALED_MAX = { card: 9000, reply: 2400 } as const;
  * This site only lives for Christmas 2026. At this moment every card and
  * reply stops being served, no new cards can be made, and the data is wiped.
  */
-export const CLOSES_AT = Date.UTC(2027, 0, 1, 0, 0, 0);
+export const CLOSES_AT = Date.UTC(2026, 11, 31, 11, 0, 0); // midnight at the end of 31 December 2026 in New Zealand (NZDT, UTC+13)
 export const CLOSING_DAY = "31 December 2026";
+export const CLOSING_TIME = "midnight on 31 December 2026 (NZ time)";
+/** From 26 December 2026 (midnight, NZ time) the homepage shows a closing-down announcement with a live countdown. */
+export const COUNTDOWN_FROM = Date.UTC(2026, 11, 25, 11, 0, 0);
 
 /** Ids are random base62 strings. */
 export const ID_RE = /^[A-Za-z0-9]{10}$/;

@@ -25,7 +25,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/cards/[id]/repl
     if (!reply) return Response.json({ error: "Card not found." }, { status: 404 });
     return Response.json({ ok: true }, { status: 201 });
   } catch (e) {
-    if (e instanceof ClosedError) return Response.json({ error: "The Christmas post office has closed for the year." }, { status: 410 });
+    if (e instanceof ClosedError) return Response.json({ error: "Santa's Post Office has closed for the year. Thank you for every card! 🎅" }, { status: 410 });
     console.error("addReply failed", e);
     return Response.json({ error: "We couldn't send your reply. Please try again." }, { status: 500 });
   }

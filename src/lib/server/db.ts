@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import { CLOSES_AT, type CardRecord, type ReplyRecord } from "@/lib/cards";
+import type { CardRecord, ReplyRecord } from "@/lib/cards";
+import { isClosed } from "@/lib/season";
 import type { Sealed } from "@/lib/crypto";
 
 /**
@@ -25,6 +26,8 @@ interface Store {
   getCard(id: string): Promise<{ card: CardRecord; keyHash: string } | null>;
   insertReply(reply: ReplyRecord): Promise<void>;
   listReplies(cardId: string): Promise<ReplyRecord[]>;
+  /** Deletes every card and reply. Only ever called once the site has closed. */
+  wipe(): Promise<void>;
 }
 
 /* ───────────────────────── SQLite ───────────────────────── */
@@ -71,6 +74,9 @@ async function sqliteStore(): Promise<Store> {
     async listReplies(cardId) {
       return (list.all(cardId) as { data: string }[]).map((row) => JSON.parse(row.data) as ReplyRecord);
     },
+    async wipe() {
+      db.exec("DELETE FROM replies; DELETE FROM cards; VACUUM;");
+    },
   };
 }
 
@@ -102,6 +108,13 @@ async function supabaseStore(url: string, key: string): Promise<Store> {
       const { data, error } = await db.from("christmas_replies").select("data").eq("card_id", cardId).order("created_at", { ascending: true }).limit(500);
       if (error) throw fail("reading replies", error);
       return (data ?? []).map((row) => row.data as ReplyRecord);
+    },
+    async wipe() {
+      // every id is non-empty, so these match every row; replies first, though cards would cascade
+      const r = await db.from("christmas_replies").delete().neq("id", "");
+      if (r.error) throw fail("wiping replies", r.error);
+      const c = await db.from("christmas_cards").delete().neq("id", "");
+      if (c.error) throw fail("wiping cards", c.error);
     },
   };
 }
@@ -136,6 +149,16 @@ function redisStore(url: string, token: string): Store {
       const v = ((await cmd("LRANGE", `replies:${cardId}`, 0, -1)) as string[] | null) ?? [];
       return v.map((s) => JSON.parse(s) as ReplyRecord);
     },
+    async wipe() {
+      for (const pattern of ["card:*", "replies:*"]) {
+        let cursor = "0";
+        do {
+          const [next, keys] = (await cmd("SCAN", cursor, "MATCH", pattern, "COUNT", 500)) as [string, string[]];
+          if (keys.length) await cmd("DEL", ...keys);
+          cursor = next;
+        } while (cursor !== "0");
+      }
+    },
   };
 }
 
@@ -169,10 +192,32 @@ const hash = (key: string) => createHash("sha256").update(key).digest("hex");
 
 /** The site has closed for the season: nothing new is saved and nothing old is served. */
 export class ClosedError extends Error {}
-const isClosed = () => Date.now() >= CLOSES_AT;
+
+/**
+ * Once the site has closed, deletes every card and reply. Safe to call any
+ * number of times; before closing time it does nothing. Called by the
+ * scheduled job (api/cron/wipe) and, as a backstop, by the first request
+ * that arrives after closing.
+ */
+export async function wipeIfClosed(): Promise<boolean> {
+  if (!isClosed()) return false;
+  await (await store()).wipe();
+  return true;
+}
+const g2 = globalThis as unknown as { __xmasWiped?: Promise<unknown> };
+function closedBackstop() {
+  g2.__xmasWiped ??= wipeIfClosed().catch((e) => {
+    g2.__xmasWiped = undefined;
+    console.error("Christmas wipe failed", e);
+  });
+  return g2.__xmasWiped;
+}
 
 export async function createCard(kind: CardRecord["kind"], sealed: Sealed) {
-  if (isClosed()) throw new ClosedError("closed");
+  if (isClosed()) {
+    await closedBackstop();
+    throw new ClosedError("closed");
+  }
   const s = await store();
   const card: CardRecord = { id: randomId(10), createdAt: Date.now(), kind, sealed };
   const key = randomId(32);
@@ -182,14 +227,20 @@ export async function createCard(kind: CardRecord["kind"], sealed: Sealed) {
 
 /** The encrypted card. The server can't read it; the browser decrypts it with the key from the link. */
 export async function getCard(id: string) {
-  if (isClosed()) return null;
+  if (isClosed()) {
+    await closedBackstop();
+    return null;
+  }
   const found = await (await store()).getCard(id);
   return found && found.card.sealed ? found.card : null;
 }
 
 /** The card and its replies (all still encrypted), only when the inbox key matches. */
 export async function getInbox(id: string, key: string) {
-  if (isClosed()) return null;
+  if (isClosed()) {
+    await closedBackstop();
+    return null;
+  }
   const s = await store();
   const found = await s.getCard(id);
   if (!found || !found.card.sealed) return null;
@@ -200,7 +251,10 @@ export async function getInbox(id: string, key: string) {
 }
 
 export async function addReply(cardId: string, sealed: Sealed) {
-  if (isClosed()) throw new ClosedError("closed");
+  if (isClosed()) {
+    await closedBackstop();
+    throw new ClosedError("closed");
+  }
   const s = await store();
   if (!(await s.getCard(cardId))) return null;
   const reply: ReplyRecord = { id: randomId(12), cardId, createdAt: Date.now(), sealed };

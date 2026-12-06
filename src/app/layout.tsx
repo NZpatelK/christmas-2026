@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Caveat, Geist, Geist_Mono, Great_Vibes, Instrument_Serif } from "next/font/google";
 import "./globals.css";
-import { BRAND, COPYRIGHT, COPYRIGHT_YEAR } from "@/lib/brand";
+import { BRAND, COPYRIGHT, COPYRIGHT_YEAR, SITE_URL } from "@/lib/brand";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -18,9 +18,7 @@ const description =
   "Send a little Christmas magic. Create a personalised Christmas card with a gift inside — a teddy, a mystery box, a secret note — and share it with one link. Free, no sign-up.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
-  ),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? SITE_URL),
   title: { default: "Merry Christmas! Create & send a Christmas card and gift 🎄", template: "%s · Christmas" },
   description,
   keywords: ["Christmas card", "e-card", "online Christmas card", "Christmas gift", "Christmas greeting", "Merry Christmas", "send a Christmas card"],
@@ -54,6 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               "@context": "https://schema.org",
               "@type": "WebSite",
               name: "Christmas",
+              url: SITE_URL,
               copyrightHolder: { "@type": "Organization", name: BRAND },
               copyrightYear: COPYRIGHT_YEAR,
               creator: { "@type": "Organization", name: BRAND },

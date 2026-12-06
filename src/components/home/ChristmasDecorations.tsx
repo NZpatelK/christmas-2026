@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { audio } from "@/lib/audio";
 import { rd } from "@/lib/random";
@@ -108,6 +108,11 @@ export function ChristmasTree({ className = "" }: { className?: string }) {
           <stop offset="0.5" stopColor="#f3c96b" />
           <stop offset="1" stopColor="#c99a3d" />
         </linearGradient>
+        <radialGradient id="tree-shadow">
+          <stop offset="0" stopColor="#3d5e6e" stopOpacity="0.45" />
+          <stop offset="0.7" stopColor="#3d5e6e" stopOpacity="0.15" />
+          <stop offset="1" stopColor="#3d5e6e" stopOpacity="0" />
+        </radialGradient>
         <linearGradient id="tree-trunk" x1="0" x2="1">
           <stop offset="0" stopColor="#7a4e2d" />
           <stop offset="1" stopColor="#4a2e19" />
@@ -119,7 +124,7 @@ export function ChristmasTree({ className = "" }: { className?: string }) {
         ))}
       </defs>
       <ellipse cx="200" cy="300" rx="200" ry="250" fill="url(#tree-glow)" />
-      <ellipse cx="200" cy="530" rx="170" ry="16" fill="#000" opacity="0.3" />
+      <ellipse cx="200" cy="530" rx="185" ry="18" fill="url(#tree-shadow)" />
       <rect x="185" y="470" width="30" height="58" rx="3" fill="url(#tree-trunk)" />
 
       {/* tiers from the bottom up, each with its own decorations, so every tier neatly covers the one below */}
@@ -177,10 +182,11 @@ export function ChristmasTree({ className = "" }: { className?: string }) {
 /* ───────────────────────── hanging baubles ───────────────────────── */
 
 const HANGING = [
-  { left: "9%", len: 96, c: ["#ff8a9b", "#d6334f", "#7a1126"], s: 46, note: 81, hideSm: false },
-  { left: "15%", len: 150, c: ["#fff3cf", "#f3c96b", "#8a5a17"], s: 34, note: 86, hideSm: true },
-  { left: "86%", len: 150, c: ["#c9ecff", "#7cb8e6", "#2b5f8a"], s: 40, note: 83, hideSm: false },
-  { left: "95%", len: 200, c: ["#a8f0cf", "#1f8a65", "#0d3b30"], s: 30, note: 88, hideSm: true },
+  // on wide screens the left pair hangs in the gap between the words and the tree
+  { left: "9%", mdLeft: "51%", len: 96, c: ["#ff8a9b", "#d6334f", "#7a1126"], s: 46, note: 81, hideSm: false },
+  { left: "15%", mdLeft: "57%", len: 150, c: ["#fff3cf", "#f3c96b", "#8a5a17"], s: 34, note: 86, hideSm: true },
+  { left: "86%", mdLeft: "86%", len: 150, c: ["#c9ecff", "#7cb8e6", "#2b5f8a"], s: 40, note: 83, hideSm: false },
+  { left: "95%", mdLeft: "95%", len: 200, c: ["#a8f0cf", "#1f8a65", "#0d3b30"], s: 30, note: 88, hideSm: true },
 ];
 
 /** Baubles hanging from the top of the hero. Tap one and it swings and chimes. */
@@ -202,9 +208,9 @@ export function HangingBaubles() {
   return (
     <div ref={ref} className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-0">
       {HANGING.map((b, i) => (
-        <div key={i} data-hang className={`absolute top-0 origin-top ${b.hideSm ? "hidden md:block" : ""}`} style={{ left: b.left, width: b.s, marginLeft: -b.s / 2 }}>
+        <div key={i} data-hang className={`absolute top-0 left-[var(--l)] origin-top md:left-[var(--lmd)] ${b.hideSm ? "hidden md:block" : ""}`} style={{ "--l": b.left, "--lmd": b.mdLeft, width: b.s, marginLeft: -b.s / 2 } as CSSProperties}>
           {/* string, cap and ball all share one centre line, so the swing pivots on the string */}
-          <div className="mx-auto w-px bg-gradient-to-b from-gold/10 to-gold/70" style={{ height: b.len }} />
+          <div className="mx-auto h-[calc(var(--len)*0.68)] w-px bg-gradient-to-b from-gold/10 to-gold/70 md:h-[var(--len)]" style={{ "--len": `${b.len}px` } as CSSProperties} />
           <button
             type="button"
             aria-label="Jingle the bauble"

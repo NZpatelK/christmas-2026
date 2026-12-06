@@ -28,15 +28,6 @@ revoke all on public.christmas_cards   from anon, authenticated;
 revoke all on public.christmas_replies from anon, authenticated;
 
 -- ─── The site closes after Christmas 2026 ───────────────────────────────────
--- The website stops serving cards on 1 January 2027 by itself. To delete the
--- data too, either run this by hand on or after 31 December 2026:
---
---   truncate public.christmas_replies, public.christmas_cards;
---
--- or schedule it once now (Database → Extensions → enable "pg_cron" first):
---
---   select cron.schedule('christmas-wipe', '59 23 31 12 *',
---     $$ truncate public.christmas_replies, public.christmas_cards $$);
---
--- After the wipe you can remove the schedule with:
---   select cron.unschedule('christmas-wipe');
+-- At midnight on 31 December 2026 (NZ time) the website wipes every card and
+-- reply by itself (Vercel Cron → /api/cron/wipe). For a second, independent
+-- safety net inside the database, run supabase/auto-wipe.sql once as well.

@@ -29,7 +29,7 @@ export async function POST(req: Request) {
     const { card, key } = await createCard(body.kind, body.sealed);
     return Response.json({ id: card.id, path: sharePath(card), inboxPath: `/inbox/${card.id}/${key}` }, { status: 201 });
   } catch (e) {
-    if (e instanceof ClosedError) return Response.json({ error: "The Christmas post office has closed for the year. Thank you for every card! 🎄" }, { status: 410 });
+    if (e instanceof ClosedError) return Response.json({ error: "Santa's Post Office has closed for the year. Thank you for every card! 🎅" }, { status: 410 });
     console.error("createCard failed", e);
     return Response.json({ error: "We couldn't save your card. Please try again." }, { status: 500 });
   }

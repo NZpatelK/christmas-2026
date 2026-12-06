@@ -18,7 +18,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // The promo video toolkit (scripts + large recordings) isn't part of the site.
+    // The promo videos and covers aren't part of the site.
     "promo/**",
   ]),
 ]);

@@ -44,5 +44,3 @@ next-env.d.ts
 # card database
 /data
 
-# promo video: recordings, browser profiles and intermediate renders (large)
-/promo/work/

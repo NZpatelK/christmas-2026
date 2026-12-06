@@ -214,3 +214,10 @@ body {
     transform: translateY(28px) scale(0.96);
   }
 }
+@keyframes sign-sway {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50% { transform: rotate(1.2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*="sign-sway"] { animation: none !important; }
+}
