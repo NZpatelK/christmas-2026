@@ -358,12 +358,13 @@ cta.innerHTML = `
   <p id="c2" class="display" style="font-size:${CF.head}px;line-height:1.15;margin-top:${CF.head * 0.15}px;padding:0 5%">Make someone's <span class="script gold-text" style="font-size:1.35em">Christmas</span></p>
   <div id="c3" style="margin-top:${CF.head * 0.45}px"><span class="btn" style="font-size:${CF.btn}px">Create your card →</span></div>
   <div id="c4" style="margin-top:${CF.head * 0.42}px"><span class="urlpill" style="font-size:${CF.url}px;border-color:rgba(243,201,107,.7);color:#fff6dc;padding:.45em 1.2em"><i></i>${URLTXT}</span></div>
-  <p id="c5" class="mono" style="margin-top:${CF.head * 0.42}px;font-size:${CF.url * 0.42}px;color:var(--champagne)">No sign-up · Only until 31 December 2026</p>`;
+  <p id="c5" class="mono" style="margin-top:${CF.head * 0.42}px;font-size:${CF.url * 0.42}px;color:var(--champagne)">No sign-up · Only until 31 December 2026</p>
+  <p id="c6" style="margin-top:${CF.head * 0.3}px;font-size:${CF.url * 0.36}px;color:rgba(239,220,176,.45)">© 2026 Karan Patel NZ</p>`;
 function drawCta(t) {
   const vis = P(t, 44.0, 44.4);
   cta.style.opacity = vis;
   if (vis <= 0) return;
-  [["#c1", 44.0], ["#c2", 44.5], ["#c3", 46.0], ["#c4", 46.4], ["#c5", 46.9]].forEach(([s, a], i) => {
+  [["#c1", 44.0], ["#c2", 44.5], ["#c3", 46.0], ["#c4", 46.4], ["#c5", 46.9], ["#c6", 47.2]].forEach(([s, a], i) => {
     const p = i === 2 ? back(P(t, a, a + 0.5)) : eox(P(t, a, a + 0.7)); const e = $(s);
     e.style.opacity = clamp(p); e.style.transform = i === 2 ? `scale(${0.6 + 0.4 * p})` : `translateY(${(1 - p) * 40 * unit}px)`; e.style.filter = `blur(${(1 - clamp(p)) * 8}px)`;
   });

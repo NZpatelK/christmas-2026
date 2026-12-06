@@ -103,3 +103,16 @@ src/lib/                    cards (shared model + validation), crypto, music, se
 ```
 
 Built with Next.js 16, React 19, Tailwind CSS 4 and GSAP. The site is mobile-first, respects `prefers-reduced-motion`, and plays sound from the first tap (it can be switched off).
+
+## Copyright
+
+© 2026 Karan Patel NZ. All rights reserved. See [`LICENSE`](LICENSE).
+
+The site shows this notice in several places:
+- in the footer;
+- in the page metadata (`author`, `creator`, `publisher`, a `copyright` meta tag and schema.org `copyrightHolder`);
+- under the opened card and in the inbox;
+- on every saved keepsake picture.
+
+The owner's name lives in one place: `src/lib/brand.ts`.
+

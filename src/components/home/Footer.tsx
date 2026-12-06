@@ -1,4 +1,5 @@
 import { CLOSING_DAY } from "@/lib/cards";
+import { BRAND, COPYRIGHT } from "@/lib/brand";
 
 /** A quiet goodnight at the bottom of the page. */
 export default function Footer() {
@@ -16,6 +17,13 @@ export default function Footer() {
         cards to keep them.
       </p>
       <p className="mt-4 text-[0.7rem] text-champagne/35">Made with ✦ and a lot of cocoa. No sign-up, no tracking.</p>
+      <div className="mx-auto mt-8 max-w-lg border-t border-champagne/10 pt-6 text-[0.7rem] leading-relaxed text-champagne/45">
+        <p className="font-medium text-champagne/70">{COPYRIGHT}</p>
+        <p className="mt-1.5">
+          The name, design, illustrations, card artwork, music arrangements, text and code of this website are the original work of {BRAND} and are protected by
+          copyright. Please don&apos;t copy, reproduce or reuse them without written permission. Cards you make and save are yours to keep and share personally.
+        </p>
+      </div>
     </footer>
   );
 }

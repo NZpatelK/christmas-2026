@@ -8,6 +8,7 @@ import { GIFT_INFO } from "@/components/gifts/catalog";
 import { GiftVisual } from "@/components/gifts/GiftArt";
 import CardCover from "./CardCover";
 import { InsideLeft, InsideRight } from "./CardInside";
+import { COPYRIGHT } from "@/lib/brand";
 
 export type KeepsakeReply = ReplyInput & { createdAt?: number };
 
@@ -71,6 +72,7 @@ function Sheet({ card, replies }: { card: CardInput; replies?: KeepsakeReply[] }
         <p className="mt-[28px] text-center font-hand text-[22px] text-champagne/85">
           With love from {card.from || "someone special"} to {card.to} · Christmas 2026
         </p>
+        <p className="mt-[10px] text-center font-mono text-[11px] tracking-[0.2em] text-champagne/45">{COPYRIGHT}</p>
       </div>
     </div>
   );

@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { audio } from "@/lib/audio";
-import { mulberry32, pick, range, rd } from "@/lib/random";
+import { rd } from "@/lib/random";
 import { prefersReducedMotion } from "@/hooks/useReducedMotion";
 import { star5 } from "@/components/card/art";
 
@@ -26,49 +26,64 @@ const scallop = (y: number, w: number, n: number) => {
   return d;
 };
 
-const TREE = (() => {
-  const r = mulberry32(2026);
-  const lights: { x: number; y: number; c: string }[] = [];
-  const garlands: string[] = [];
-  const baubles: { x: number; y: number; c: string; s: number }[] = [];
-  TIERS.forEach(({ top, bot, w }, t) => {
-    // a sagging garland across each tier, studded with bulbs
-    const y0 = top + (bot - top) * 0.45;
-    // keep both ends just inside the tier's sloped edges
-    const x0 = 200 - w * 0.45 * 0.85;
-    const x1 = 200 + w * 0.85 * 0.88;
-    const y1 = bot - 18;
-    const cx = 200;
-    const cy = bot + 8;
-    garlands.push(`M${rd(x0)} ${rd(y0)} Q${cx} ${cy} ${rd(x1)} ${rd(y1)}`);
-    const n = 6 + t * 2;
-    for (let i = 0; i <= n; i++) {
-      const u = i / n;
-      const v = 1 - u;
-      lights.push({
-        x: rd(v * v * x0 + 2 * v * u * cx + u * u * x1),
-        y: rd(v * v * y0 + 2 * v * u * cy + u * u * y1),
-        c: ["#ffd77a", "#ff6f86", "#9fd3ff", "#7fe3bd", "#ffffff"][i % 5],
-      });
-    }
-    for (let i = 0; i < 3 + t; i++) {
-      // stay clear of the tip, the snowy hem and the sloped edges
-      const y = range(r, top + (bot - top) * 0.38, bot - 30);
-      const half = ((y - top) / (bot - top)) * w * 0.62;
-      baubles.push({ x: rd(200 + range(r, -half, half)), y: rd(y), c: pick(r, ["#d6334f", "#f3c96b", "#9fd3ff", "#ffffff"]), s: rd(range(r, 7, 11)) });
-    }
-  });
-  return { lights, garlands, baubles };
-})();
+const tierPath = ({ top, bot, w }: (typeof TIERS)[number]) => `M200 ${top} L${200 - w} ${bot}${scallop(bot, w, 7)} Z`;
+
+type Light = { x: number; y: number; c: string };
+type Bauble = { x: number; y: number; c: string; s: number };
+
+/**
+ * Each tier gets its own garland and baubles, placed in the band of the tier
+ * that stays visible below the tier above it, and kept inside the tier's
+ * silhouette, so nothing pokes out past the branches or the snowy hem.
+ */
+const TREE = TIERS.map(({ top, bot, w }, t) => {
+  const half = (y: number) => ((y - top) / (bot - top)) * w;
+  const y0 = t === 0 ? top + 46 : TIERS[t - 1].bot + 8; // first visible row
+  const y1 = bot - 12; // just above the hem
+  const h = y1 - y0;
+
+  // a garland draped from the left edge down to the right edge
+  const ya = y0 + h * 0.12;
+  const yb = y0 + h * 0.42;
+  const xa = 200 - half(ya) * 0.9;
+  const xb = 200 + half(yb) * 0.9;
+  const cx = 200;
+  const cy = y0 + h * 0.55;
+  const garland = `M${rd(xa)} ${rd(ya)} Q${cx} ${rd(cy)} ${rd(xb)} ${rd(yb)}`;
+  const lights: Light[] = [];
+  const n = 5 + t * 2;
+  for (let i = 0; i <= n; i++) {
+    const u = i / n;
+    const v = 1 - u;
+    lights.push({
+      x: rd(v * v * xa + 2 * v * u * cx + u * u * xb),
+      y: rd(v * v * ya + 2 * v * u * cy + u * u * yb),
+      c: ["#ffd77a", "#ff6f86", "#9fd3ff", "#7fe3bd", "#ffffff"][(i + t) % 5],
+    });
+  }
+
+  // a neat row of baubles hanging just above the hem
+  const baubles: Bauble[] = [];
+  const count = 2 + t;
+  const s = 7 + t * 0.8;
+  const yr = y1 - s - 4;
+  const span = half(yr) - s - 10;
+  const colors = ["#d6334f", "#f3c96b", "#9fd3ff", "#ffffff"];
+  for (let i = 0; i < count; i++) {
+    const u = count === 1 ? 0.5 : i / (count - 1);
+    baubles.push({ x: rd(200 - span + u * span * 2), y: rd(yr - (i % 2) * 6), c: colors[(i + t * 2) % colors.length], s: rd(s) });
+  }
+  return { garland, lights, baubles };
+});
 
 export function ChristmasTree({ className = "" }: { className?: string }) {
   const ref = useRef<SVGSVGElement>(null);
   useGSAP(
     () => {
       if (prefersReducedMotion()) return;
-      gsap.to("[data-light]", { opacity: 0.25, duration: () => gsap.utils.random(0.4, 1.2), repeat: -1, yoyo: true, ease: "sine.inOut", stagger: { each: 0.05, from: "random" } });
+      gsap.to("[data-light]", { opacity: 0.35, duration: () => gsap.utils.random(0.5, 1.3), repeat: -1, yoyo: true, ease: "sine.inOut", stagger: { each: 0.05, from: "random" } });
       gsap.to("[data-rays]", { rotation: 360, duration: 40, repeat: -1, ease: "none", svgOrigin: "200 62" });
-      gsap.to("[data-star-glow]", { scale: 1.25, opacity: 0.55, duration: 1.6, repeat: -1, yoyo: true, ease: "sine.inOut", svgOrigin: "200 62" });
+      gsap.to("[data-star-glow]", { scale: 1.2, opacity: 0.5, duration: 1.6, repeat: -1, yoyo: true, ease: "sine.inOut", svgOrigin: "200 62" });
     },
     { scope: ref },
   );
@@ -81,7 +96,7 @@ export function ChristmasTree({ className = "" }: { className?: string }) {
           <stop offset="1" stopColor="#0f4a34" />
         </linearGradient>
         <radialGradient id="tree-glow">
-          <stop offset="0" stopColor="#ffd77a" stopOpacity="0.4" />
+          <stop offset="0" stopColor="#ffd77a" stopOpacity="0.3" />
           <stop offset="1" stopColor="#ffd77a" stopOpacity="0" />
         </radialGradient>
         <radialGradient id="tree-bauble" cx="35%" cy="30%" r="70%">
@@ -93,50 +108,68 @@ export function ChristmasTree({ className = "" }: { className?: string }) {
           <stop offset="0.5" stopColor="#f3c96b" />
           <stop offset="1" stopColor="#c99a3d" />
         </linearGradient>
+        <linearGradient id="tree-trunk" x1="0" x2="1">
+          <stop offset="0" stopColor="#7a4e2d" />
+          <stop offset="1" stopColor="#4a2e19" />
+        </linearGradient>
+        {TIERS.map((t, i) => (
+          <clipPath key={i} id={`tree-tier-${i}`}>
+            <path d={tierPath(t)} />
+          </clipPath>
+        ))}
       </defs>
-      <ellipse cx="200" cy="300" rx="210" ry="260" fill="url(#tree-glow)" />
-      <ellipse cx="200" cy="530" rx="190" ry="20" fill="#000" opacity="0.25" />
-      <rect x="184" y="470" width="32" height="44" rx="4" fill="#5e3b22" />
-      {[...TIERS].reverse().map((t, i) => (
-        <g key={i}>
-          <path d={`M200 ${t.top} L${200 - t.w} ${t.bot}${scallop(t.bot, t.w, 7)} Z`} fill="url(#tree-g)" />
-          <path d={`M${200 - t.w} ${t.bot}${scallop(t.bot, t.w, 7)}`} fill="none" stroke="#f2f6ff" strokeWidth="5" strokeLinecap="round" opacity="0.85" />
-        </g>
-      ))}
-      {TREE.garlands.map((d, i) => (
-        <path key={i} d={d} fill="none" stroke="#f3c96b" strokeWidth="1.6" opacity="0.7" />
-      ))}
-      {TREE.baubles.map((b, i) => (
-        <g key={i}>
-          <circle cx={b.x} cy={b.y} r={b.s} fill={b.c} />
-          <circle cx={b.x} cy={b.y} r={b.s} fill="url(#tree-bauble)" />
-        </g>
-      ))}
-      {TREE.lights.map((l, i) => (
-        <g key={i} data-light>
-          <circle cx={l.x} cy={l.y} r="7" fill={l.c} opacity="0.3" />
-          <circle cx={l.x} cy={l.y} r="2.8" fill={l.c} />
-        </g>
-      ))}
-      {/* presents */}
+      <ellipse cx="200" cy="300" rx="200" ry="250" fill="url(#tree-glow)" />
+      <ellipse cx="200" cy="530" rx="170" ry="16" fill="#000" opacity="0.3" />
+      <rect x="185" y="470" width="30" height="58" rx="3" fill="url(#tree-trunk)" />
+
+      {/* tiers from the bottom up, each with its own decorations, so every tier neatly covers the one below */}
+      {TIERS.map((t, i) => ({ t, i }))
+        .reverse()
+        .map(({ t, i }) => (
+          <g key={i}>
+            <path d={tierPath(t)} fill="url(#tree-g)" />
+            <g clipPath={`url(#tree-tier-${i})`}>
+              <path d={TREE[i].garland} fill="none" stroke="#f3c96b" strokeWidth="1.6" opacity="0.75" />
+              {TREE[i].lights.map((l, j) => (
+                <g key={j} data-light>
+                  <circle cx={l.x} cy={l.y} r="6" fill={l.c} opacity="0.3" />
+                  <circle cx={l.x} cy={l.y} r="2.6" fill={l.c} />
+                </g>
+              ))}
+              {TREE[i].baubles.map((b, j) => (
+                <g key={j}>
+                  <line x1={b.x} y1={b.y - b.s - 6} x2={b.x} y2={b.y - b.s} stroke="#f3c96b" strokeWidth="1" opacity="0.7" />
+                  <circle cx={b.x} cy={b.y} r={b.s} fill={b.c} />
+                  <circle cx={b.x} cy={b.y} r={b.s} fill="url(#tree-bauble)" />
+                </g>
+              ))}
+            </g>
+            <path d={`M${200 - t.w} ${t.bot}${scallop(t.bot, t.w, 7)}`} fill="none" stroke="#f2f6ff" strokeWidth="5" strokeLinecap="round" opacity="0.85" />
+          </g>
+        ))}
+
+      {/* presents, either side of the trunk */}
       <g>
-        <rect x="92" y="478" width="70" height="52" rx="4" fill="#d6334f" />
-        <rect x="122" y="478" width="10" height="52" fill="#f3c96b" />
-        <path d="M127 478 C 110 460 100 470 114 478 M127 478 C 144 460 154 470 140 478" stroke="#f3c96b" strokeWidth="4" fill="none" />
-        <rect x="236" y="490" width="80" height="40" rx="4" fill="#f4e6c8" />
-        <rect x="270" y="490" width="10" height="40" fill="#1f8a65" />
-        <rect x="236" y="504" width="80" height="9" fill="#1f8a65" />
-        <rect x="166" y="500" width="54" height="30" rx="4" fill="#9fd3ff" />
-        <rect x="188" y="500" width="9" height="30" fill="#d6334f" />
+        <rect x="92" y="478" width="66" height="52" rx="4" fill="#d6334f" />
+        <rect x="120" y="478" width="10" height="52" fill="#f3c96b" />
+        <path d="M125 478 C 108 460 98 470 112 478 M125 478 C 142 460 152 470 138 478" stroke="#f3c96b" strokeWidth="4" fill="none" />
+        <rect x="146" y="502" width="36" height="28" rx="3" fill="#9fd3ff" />
+        <rect x="160" y="502" width="8" height="28" fill="#d6334f" />
+        <rect x="226" y="490" width="78" height="40" rx="4" fill="#f4e6c8" />
+        <rect x="260" y="490" width="10" height="40" fill="#1f8a65" />
+        <rect x="226" y="504" width="78" height="9" fill="#1f8a65" />
+        <rect x="292" y="508" width="34" height="22" rx="3" fill="#f3c96b" />
+        <rect x="305" y="508" width="8" height="22" fill="#b3344f" />
       </g>
+
       {/* star */}
-      <g data-rays opacity="0.5">
+      <g data-rays opacity="0.35">
         {Array.from({ length: 12 }, (_, i) => (
-          <line key={i} x1="200" y1="62" x2={rd(200 + Math.cos((i * Math.PI) / 6) * 62)} y2={rd(62 + Math.sin((i * Math.PI) / 6) * 62)} stroke="#ffe6a3" strokeWidth={i % 2 ? 1 : 2} strokeLinecap="round" />
+          <line key={i} x1="200" y1="62" x2={rd(200 + Math.cos((i * Math.PI) / 6) * 44)} y2={rd(62 + Math.sin((i * Math.PI) / 6) * 44)} stroke="#ffe6a3" strokeWidth={i % 2 ? 1 : 1.8} strokeLinecap="round" />
         ))}
       </g>
-      <circle data-star-glow cx="200" cy="62" r="34" fill="#ffd77a" opacity="0.35" />
-      <path d={star5(200, 62, 26)} fill="url(#tree-star)" stroke="#fff3cf" strokeWidth="1" />
+      <circle data-star-glow cx="200" cy="62" r="22" fill="#ffd77a" opacity="0.3" />
+      <path d={star5(200, 62, 24)} fill="url(#tree-star)" stroke="#fff3cf" strokeWidth="1" />
     </svg>
   );
 }

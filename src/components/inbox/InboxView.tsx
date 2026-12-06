@@ -7,6 +7,7 @@ import { keyFromHash, unseal } from "@/lib/crypto";
 import CardCover from "@/components/card/CardCover";
 import KeepsakeButton from "@/components/card/Keepsake";
 import InboxActions from "@/components/creator/InboxActions";
+import { COPYRIGHT } from "@/lib/brand";
 
 type Reply = ReplyInput & { id: string; createdAt: number };
 type State = { status: "opening" } | { status: "ok"; card: CardInput; key: string; replies: Reply[] } | { status: "nokey" | "bad" };
@@ -127,6 +128,7 @@ export default function InboxView({ record, sealedReplies }: { record: CardRecor
           ))
         )}
       </section>
+      <p className="mt-12 text-center text-[0.7rem] text-champagne/40">{COPYRIGHT}</p>
     </div>
   );
 }

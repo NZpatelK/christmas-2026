@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Caveat, Geist, Geist_Mono, Great_Vibes, Instrument_Serif } from "next/font/google";
 import "./globals.css";
+import { BRAND, COPYRIGHT, COPYRIGHT_YEAR } from "@/lib/brand";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -23,6 +24,10 @@ export const metadata: Metadata = {
   title: { default: "Merry Christmas! Create & send a Christmas card and gift 🎄", template: "%s · Christmas" },
   description,
   keywords: ["Christmas card", "e-card", "online Christmas card", "Christmas gift", "Christmas greeting", "Merry Christmas", "send a Christmas card"],
+  authors: [{ name: BRAND }],
+  creator: BRAND,
+  publisher: BRAND,
+  other: { copyright: COPYRIGHT },
   openGraph: { type: "website", siteName: "Christmas", title: "Merry Christmas! Send someone a little Christmas magic", description },
   twitter: { card: "summary_large_image", title: "Merry Christmas! Send someone a little Christmas magic", description },
 };
@@ -39,7 +44,23 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${instrument.variable} ${vibes.variable} ${caveat.variable} antialiased`}
       suppressHydrationWarning
     >
-      <body>{children}</body>
+      <body>
+        {children}
+        <script
+          type="application/ld+json"
+          // static, trusted data describing the site's owner
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              name: "Christmas",
+              copyrightHolder: { "@type": "Organization", name: BRAND },
+              copyrightYear: COPYRIGHT_YEAR,
+              creator: { "@type": "Organization", name: BRAND },
+            }),
+          }}
+        />
+      </body>
     </html>
   );
 }

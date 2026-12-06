@@ -7,6 +7,8 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { audio } from "@/lib/audio";
 import { CLOSING_DAY, type CardInput } from "@/lib/cards";
 import KeepsakeButton from "@/components/card/Keepsake";
+import FriendlyNote, { noteGhost, notePrimary } from "@/components/FriendlyNote";
+import { COPYRIGHT } from "@/lib/brand";
 import SoundToggle, { MusicMenu } from "@/components/scene/SoundToggle";
 import CardStage from "./CardStage";
 import GiftStage from "./GiftStage";
@@ -26,6 +28,21 @@ export default function RecipientExperience({ card, id, cardKey, start, preview 
   const [run, setRun] = useState(0);
   const [started, setStarted] = useState(false);
   const [reply, setReply] = useState(false);
+  const [note, setNote] = useState(false);
+  const noteTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(noteTimer.current), []);
+  // once everything is opened, a kind word about keeping it (once per card)
+  const finished = () => {
+    if (preview || !id) return;
+    const k = `noel:noted:${id}`;
+    try {
+      if (localStorage.getItem(k)) return;
+      localStorage.setItem(k, "1");
+    } catch {
+      /* private mode: show it anyway */
+    }
+    noteTimer.current = window.setTimeout(() => setNote(true), 2600);
+  };
   const step = steps[i];
 
   // the sender's chosen song (it starts with the first tap, e.g. "Open Your Gift")
@@ -71,6 +88,7 @@ export default function RecipientExperience({ card, id, cardKey, start, preview 
           {!preview && (
             <p className="w-full max-w-md text-center text-[0.7rem] leading-relaxed text-champagne/60">
               This website is only here for Christmas 2026. Every card is deleted on {CLOSING_DAY}, so save yours to keep it.
+              <span className="mt-1 block text-champagne/40">{COPYRIGHT}</span>
             </p>
           )}
         </>
@@ -122,10 +140,44 @@ export default function RecipientExperience({ card, id, cardKey, start, preview 
       </div>
 
       {step === "card" ? (
-        <CardStage key={`c${run}`} card={card} onStart={() => setStarted(true)} footer={footer} />
+        <CardStage key={`c${run}`} card={card} onStart={() => setStarted(true)} onDone={next ? undefined : finished} footer={footer} />
       ) : (
-        <GiftStage key={`g${run}`} card={card} onStart={() => setStarted(true)} footer={footer} />
+        <GiftStage key={`g${run}`} card={card} onStart={() => setStarted(true)} onDone={next ? undefined : finished} footer={footer} />
       )}
+
+      <FriendlyNote
+        open={note}
+        onClose={() => setNote(false)}
+        eyebrow="Before you go"
+        title={
+          <>
+            Keep this moment <em className="text-[#b3344f]">forever</em> 💌
+          </>
+        }
+        actions={
+          <>
+            <KeepsakeButton card={card} label="Save my card" className={notePrimary} />
+            {cardKey && (
+              <button
+                type="button"
+                className={noteGhost}
+                onClick={() => {
+                  setNote(false);
+                  setReply(true);
+                }}
+              >
+                💌 Write a reply
+              </button>
+            )}
+          </>
+        }
+      >
+        <p>
+          {card.from ? `${card.from} made` : "Someone made"} this just for you on a Christmas-only website. It&apos;s here for the festive season, and on {CLOSING_DAY}{" "}
+          every card is gently cleared away as the site closes for the new year.
+        </p>
+        <p>Save a picture of your card so you can keep it always{card.from ? `, and if you'd like, send ${card.from} a reply before then.` : "."}</p>
+      </FriendlyNote>
 
       {reply && id && cardKey && <ReplyToCard cardId={id} cardKey={cardKey} to={card.to} from={card.from} onClose={() => setReply(false)} />}
     </div>

@@ -20,6 +20,7 @@ import CardPreview, { type PreviewView } from "./CardPreview";
 import PreviewModal from "./PreviewModal";
 import ShareCard from "./ShareCard";
 import { addSent } from "./sent";
+import FriendlyNote, { noteGhost, notePrimary } from "@/components/FriendlyNote";
 
 const STEPS = [
   { title: "Design", lead: "Choose a card design" },
@@ -70,6 +71,7 @@ export default function ChristmasCardCreator() {
   const [view, setView] = useState<PreviewView | null>(null);
   const [preview, setPreview] = useState<"card" | "gift" | null>(null);
   const [saving, setSaving] = useState(false);
+  const [note, setNote] = useState(false);
   const [fail, setFail] = useState("");
   const [created, setCreated] = useState<Created | null>(null);
 
@@ -283,7 +285,7 @@ export default function ChristmasCardCreator() {
                       </button>
                     </div>
                     <input ref={hp} name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
-                    <button type="button" onClick={createLink} disabled={saving} className="btn-glow justify-center !py-4 text-base disabled:opacity-70">
+                    <button type="button" onClick={() => check(3) && setNote(true)} disabled={saving} className="btn-glow justify-center !py-4 text-base disabled:opacity-70">
                       {saving ? <Loader2 size={18} className="animate-spin" /> : <Link2 size={18} />} {saving ? "Wrapping it up…" : stale ? "Create a new link" : "Create my link"}
                     </button>
                     {fail && (
@@ -335,6 +337,42 @@ export default function ChristmasCardCreator() {
       </div>
 
       {preview && <PreviewModal card={card} start={preview} onClose={() => setPreview(null)} />}
+
+      <FriendlyNote
+        open={note}
+        onClose={() => setNote(false)}
+        eyebrow="A little note before you send"
+        title={
+          <>
+            This magic is just for <em className="text-[#b3344f]">Christmas</em> ✨
+          </>
+        }
+        actions={
+          <>
+            <button
+              type="button"
+              className={notePrimary}
+              onClick={() => {
+                setNote(false);
+                createLink();
+              }}
+            >
+              Lovely, create my link
+            </button>
+            <button type="button" className={noteGhost} onClick={() => setNote(false)}>
+              Not just yet
+            </button>
+          </>
+        }
+      >
+        <p>
+          This is a little pop-up website, here for the festive season only. On {CLOSING_DAY} we&apos;ll gently tidy everything away: every card and reply is
+          deleted, and the site closes for the new year.
+        </p>
+        <p>
+          Your card will keep sparkling until then. To keep the memory forever, save it as a picture once your link is ready, or any time from your inbox.
+        </p>
+      </FriendlyNote>
     </section>
   );
 }

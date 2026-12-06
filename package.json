@@ -2,6 +2,8 @@
   "name": "christmas-2026",
   "version": "0.1.0",
   "private": true,
+  "license": "UNLICENSED",
+  "author": "Karan Patel NZ",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
