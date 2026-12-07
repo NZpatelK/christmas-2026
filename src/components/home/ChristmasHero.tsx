@@ -38,7 +38,7 @@ export default function ChristmasHero() {
       <HangingBaubles />
 
       <div className="relative z-[3] mx-auto grid min-h-[100svh] max-w-7xl grid-rows-[1fr_auto] items-center gap-4 px-6 pb-6 pt-36 md:grid-cols-[1.1fr_0.9fr] md:grid-rows-1 md:px-10 md:pb-0 md:pt-44">
-        <div data-hero-copy-wrap className="text-center md:text-left">
+        <div data-hero-copy-wrap className="text-center md:pb-[clamp(5rem,10vw,9.5rem)] md:text-left">
           <p data-eyebrow className="eyebrow text-[0.65rem] text-gold">
             ✦ Christmas 2026 ✦
           </p>

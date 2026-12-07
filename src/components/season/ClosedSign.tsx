@@ -8,18 +8,19 @@ export default function ClosedSign() {
     <>
       <main className="relative grid min-h-[100svh] place-items-center overflow-hidden bg-[radial-gradient(120%_85%_at_50%_105%,#1d5a47_0%,#0b2e24_45%,#05140f_100%)] px-5 pb-24 pt-10 text-center">
         <div className="relative z-[2] w-full max-w-xl">
-          {/* the nail and the strings the sign hangs from */}
-          <div aria-hidden className="relative mx-auto h-20 w-64">
-            <span className="absolute left-1/2 top-0 h-4 w-4 -translate-x-1/2 rounded-full bg-gradient-to-b from-[#fff3cf] to-[#b8862e] shadow-[0_0_20px_rgba(243,201,107,0.6)]" />
-            <span className="absolute left-1/2 top-2 h-[6.2rem] w-px origin-top rotate-[52deg] bg-gold/70" />
-            <span className="absolute left-1/2 top-2 h-[6.2rem] w-px origin-top -rotate-[52deg] bg-gold/70" />
-          </div>
-          <div className="relative animate-[sign-sway_6s_ease-in-out_infinite] rounded-[30px] bg-[linear-gradient(170deg,#fffaf0,#f3e7cd)] px-6 pb-9 pt-10 text-[#2b2320] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.8)] [transform-origin:50%_-5rem] sm:px-12">
+          {/* the sign swings from the nail, so the nail and strings live inside the swinging part and stay attached */}
+          <div className="relative mt-20 animate-[sign-sway_6s_ease-in-out_infinite] rounded-[30px] bg-[linear-gradient(170deg,#fffaf0,#f3e7cd)] px-6 pb-9 pt-10 text-[#2b2320] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.8)] [transform-origin:50%_-4.5rem] sm:px-12">
+            <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute bottom-[calc(100%-0.35rem)] left-[22%] h-[4.85rem] w-[56%] overflow-visible">
+              <path d="M0 100 L50 0 L100 100" fill="none" stroke="#e9c77b" strokeOpacity="0.8" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+            </svg>
+            <span aria-hidden className="absolute left-1/2 top-[-5rem] h-4 w-4 -translate-x-1/2 rounded-full bg-gradient-to-b from-[#fff3cf] to-[#b8862e] shadow-[0_0_20px_rgba(243,201,107,0.6)]" />
+            <span aria-hidden className="absolute left-[22%] top-1 h-3 w-3 -translate-x-1/2 rounded-full bg-gradient-to-b from-[#fff3cf] to-[#b8862e]" />
+            <span aria-hidden className="absolute left-[78%] top-1 h-3 w-3 -translate-x-1/2 rounded-full bg-gradient-to-b from-[#fff3cf] to-[#b8862e]" />
             <div aria-hidden className="pointer-events-none absolute inset-[0.6rem] rounded-[24px] border border-[#d9c49a]/80" />
-            {/* a "closed" stamp */}
+            {/* a "closed" stamp, kept on the sign */}
             <p
               aria-hidden
-              className="absolute -right-3 top-6 rotate-[14deg] rounded-lg border-[3px] border-[#b3344f] px-3 py-1 font-mono text-sm font-semibold uppercase tracking-[0.3em] text-[#b3344f] opacity-85 sm:-right-5 sm:text-base"
+              className="absolute right-4 top-7 rotate-[14deg] rounded-lg border-[3px] border-[#b3344f] px-2.5 py-0.5 font-mono text-xs font-semibold uppercase tracking-[0.25em] text-[#b3344f] opacity-85 sm:right-7 sm:top-8 sm:px-3 sm:py-1 sm:text-base sm:tracking-[0.3em]"
             >
               Closed
             </p>
@@ -32,8 +33,8 @@ export default function ClosedSign() {
               <br />
               is <em className="text-[#b3344f]">closed</em>
             </h1>
-            <p className="mt-4 font-script text-[2.4rem] leading-none text-[#1f6b4f] sm:text-5xl">Farewell, and thank you!</p>
-            <div className="mx-auto mt-6 max-w-md space-y-3 text-sm leading-relaxed text-[#2b2320]/80">
+            <p className="mt-4 font-script text-balance text-[2.1rem] leading-[1.05] text-[#1f6b4f] sm:text-5xl">Farewell, and thank you!</p>
+            <div className="mx-auto mt-6 max-w-md space-y-3 text-pretty text-sm leading-relaxed text-[#2b2320]/80">
               <p>
                 The last letter has been delivered, the mail sacks are empty and the elves have hung up their hats. The reindeer are fast asleep in the
                 stables, and Santa has locked the post office door for another year.

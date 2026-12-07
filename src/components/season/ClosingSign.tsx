@@ -44,16 +44,16 @@ export default function ClosingSign() {
   const t = useNow();
   const countdown = t !== null && t >= COUNTDOWN_FROM;
   return (
-    <aside id="closing" aria-labelledby="closing-title" className="relative mx-auto mt-7 w-full max-w-[26rem] scroll-mt-24 md:mx-0">
-      {/* the strings it hangs from */}
-      <div aria-hidden className="mx-auto flex w-[62%] justify-between">
-        <span className="h-5 w-px bg-gold/60" />
-        <span className="h-5 w-px bg-gold/60" />
-      </div>
-      <div className="relative rounded-[24px] bg-[linear-gradient(170deg,#fffaf0,#f3e7cd)] px-5 pb-6 pt-6 text-center text-[#2b2320] shadow-[0_30px_70px_-30px_rgba(0,0,0,0.85)] sm:px-7">
+    <aside id="closing" aria-labelledby="closing-title" className="relative mx-auto mt-14 w-full max-w-[26rem] scroll-mt-24 md:mx-0">
+      <div className="relative rounded-[24px] bg-[linear-gradient(170deg,#fffaf0,#f3e7cd)] px-5 pb-6 pt-7 text-center text-[#2b2320] shadow-[0_30px_70px_-30px_rgba(0,0,0,0.85)] sm:px-7">
+        {/* the nail and the strings it hangs from, joined to the pins on the sign */}
+        <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute bottom-[calc(100%-0.3rem)] left-[22%] h-[2.55rem] w-[56%] overflow-visible">
+          <path d="M0 100 L50 0 L100 100" fill="none" stroke="#e9c77b" strokeOpacity="0.75" strokeWidth="1.25" vectorEffect="non-scaling-stroke" />
+        </svg>
+        <span aria-hidden className="absolute left-1/2 top-[-2.6rem] h-3 w-3 -translate-x-1/2 rounded-full bg-gradient-to-b from-[#fff3cf] to-[#b8862e] shadow-[0_0_14px_rgba(243,201,107,0.6)]" />
+        <span aria-hidden className="absolute left-[22%] top-1 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-gradient-to-b from-[#fff3cf] to-[#b8862e]" />
+        <span aria-hidden className="absolute left-[78%] top-1 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-gradient-to-b from-[#fff3cf] to-[#b8862e]" />
         <div aria-hidden className="pointer-events-none absolute inset-[0.5rem] rounded-[18px] border border-[#d9c49a]/80" />
-        <span aria-hidden className="absolute left-[19%] top-[-0.3rem] h-2.5 w-2.5 rounded-full bg-gradient-to-b from-[#fff3cf] to-[#b8862e]" />
-        <span aria-hidden className="absolute right-[19%] top-[-0.3rem] h-2.5 w-2.5 rounded-full bg-gradient-to-b from-[#fff3cf] to-[#b8862e]" />
         <div className="relative">
           {countdown ? (
             <>
@@ -63,7 +63,7 @@ export default function ClosingSign() {
               <h2 id="closing-title" className="mt-3 font-display text-[1.8rem] leading-[1.1]">
                 Santa&apos;s Post Office is <em className="text-[#b3344f]">closing</em> <span aria-hidden>🎅</span>
               </h2>
-              <p className="mx-auto mt-2 max-w-[21rem] text-[0.8rem] leading-relaxed text-[#2b2320]/75">
+              <p className="mx-auto mt-2 max-w-[21rem] text-pretty text-[0.8rem] leading-relaxed text-[#2b2320]/75">
                 The elves are packing the last mail sacks and the reindeer are heading home for a well-earned rest. At midnight on 31 December (NZ time) the
                 doors close and every card and reply melts away like snow, so save yours as a picture before the last bell rings.
               </p>
@@ -78,15 +78,15 @@ export default function ClosingSign() {
             </>
           ) : (
             <>
-              <p className="font-mono text-[0.58rem] uppercase tracking-[0.3em] text-[#b3344f]">✉️ A notice from Santa&apos;s Post Office</p>
+              <p className="text-balance font-mono text-[0.58rem] uppercase leading-relaxed tracking-[0.2em] text-[#b3344f] sm:tracking-[0.25em]"><span aria-hidden>✉️</span> A notice from Santa&apos;s Post Office</p>
               <h2 id="closing-title" className="mt-2 font-display text-[1.7rem] leading-[1.1]">
                 Open for Christmas only <span aria-hidden>🎅</span>
               </h2>
-              <p className="mx-auto mt-2 max-w-[21rem] text-[0.8rem] leading-relaxed text-[#2b2320]/75">
+              <p className="mx-auto mt-2 max-w-[21rem] text-pretty text-[0.8rem] leading-relaxed text-[#2b2320]/75">
                 The elves are sorting cards day and night! Santa&apos;s Post Office closes its doors at midnight on 31 December (NZ time), when every card
                 and reply is tucked away for good, so save your favourites as a picture.
               </p>
-              <p className="mt-3 text-[0.8rem] text-[#2b2320]/80">
+              <p className="mt-3 text-balance text-[0.8rem] text-[#2b2320]/80">
                 <span className="font-script text-2xl text-[#1f6b4f]">Thank you</span> for keeping the elves busy 💛
               </p>
             </>
