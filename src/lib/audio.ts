@@ -30,6 +30,37 @@ const PENTA = [0, 2, 4, 7, 9];
 const ARP = [0, 1, 2, 3, 2, 1, 2, 3];
 const PREF_KEY = "noel:sound";
 
+/**
+ * Phone browsers only let sound start from a finished tap (touch-up or click),
+ * not from the finger landing, so we listen for those.
+ */
+const UNLOCK_EVENTS = ["pointerup", "touchend", "click", "keydown"] as const;
+
+const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+/** One second of silence as a tiny WAV, for the iPhone silent-switch workaround. */
+function silentWav() {
+  const n = 8000;
+  const b = new Uint8Array(44 + n);
+  const v = new DataView(b.buffer);
+  const str = (o: number, s: string) => [...s].forEach((c, i) => (b[o + i] = c.charCodeAt(0)));
+  str(0, "RIFF");
+  v.setUint32(4, 36 + n, true);
+  str(8, "WAVE");
+  str(12, "fmt ");
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); // PCM
+  v.setUint16(22, 1, true); // mono
+  v.setUint32(24, 8000, true);
+  v.setUint32(28, 8000, true);
+  v.setUint16(32, 1, true);
+  v.setUint16(34, 8, true);
+  str(36, "data");
+  v.setUint32(40, n, true);
+  b.fill(128, 44); // 8-bit silence
+  return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
+}
+
 /** Melody events keyed by eighth-note step, worked out once per track. */
 const compile = (t: Track) => {
   const events = new Map<number, [number, number]>();
@@ -64,6 +95,7 @@ class AudioEngine {
   private trackKey: MusicId = "lullaby";
   private track: Compiled | null = compile(TRACKS.lullaby);
   private booted = false;
+  private silent: HTMLAudioElement | null = null;
 
   get state() {
     return { music: this.musicOn, ambient: this.ambientOn, sfx: this.sfxOn };
@@ -96,20 +128,77 @@ class AudioEngine {
     this.musicOn = true;
     this.sfxOn = true;
     this.notify();
+    // keep trying on each tap until the browser actually lets sound play
+    const stop = () => UNLOCK_EVENTS.forEach((e) => window.removeEventListener(e, start, true));
     const start = () => {
-      window.removeEventListener("pointerdown", start, true);
-      window.removeEventListener("keydown", start, true);
+      if (!this.musicOn && !this.sfxOn) return stop();
+      this.unlock();
       if (this.musicOn) this.setMusic(true);
       if (this.sfxOn) this.setSfx(true);
+      if (this.ctx?.state === "running") stop();
     };
-    window.addEventListener("pointerdown", start, true);
-    window.addEventListener("keydown", start, true);
+    UNLOCK_EVENTS.forEach((e) => window.addEventListener(e, start, true));
     // pause while the tab is hidden, carry on when it's back
     document.addEventListener("visibilitychange", () => {
       if (!this.ctx) return;
-      if (document.hidden) void this.ctx.suspend();
-      else if (this.musicOn || this.sfxOn) void this.ctx.resume();
+      if (document.hidden) {
+        void this.ctx.suspend();
+        this.silent?.pause();
+      } else if (this.musicOn || this.sfxOn) {
+        void this.ctx.resume();
+        void this.silent?.play().catch(() => {});
+      }
     });
+  }
+
+  /**
+   * Get the music ready while the page loads, so the first tap plays straight
+   * away: the sound engine is built now and only waits for that tap to start.
+   */
+  prepare() {
+    if (typeof window === "undefined") return;
+    this.playAsMedia();
+    this.ensure();
+  }
+
+  /**
+   * Start sound. Call this from inside a tap or key press: that's the only time
+   * phone browsers allow it.
+   */
+  unlock() {
+    if (typeof window === "undefined") return;
+    this.playAsMedia();
+    if (this.silent) void this.silent.play().catch(() => {});
+    this.ensure();
+  }
+
+  /** True once the browser is actually playing sound. */
+  get running() {
+    return this.ctx?.state === "running";
+  }
+
+  /**
+   * iPhones play web audio like a ringtone, so the ring/silent switch mutes it.
+   * Asking to play as media (like a video) keeps it audible: newer Safari has
+   * an audio-session setting for that; older ones need a silent <audio> loop.
+   */
+  private playAsMedia() {
+    const nav = navigator as Navigator & { audioSession?: { type: string } };
+    if (nav.audioSession) {
+      try {
+        nav.audioSession.type = "playback";
+      } catch {
+        /* not allowed here */
+      }
+      return;
+    }
+    if (this.silent || !isIOS()) return;
+    const el = document.createElement("audio");
+    el.loop = true;
+    el.preload = "auto";
+    el.setAttribute("playsinline", "");
+    el.src = silentWav();
+    this.silent = el;
   }
 
   /** The visitor's own on/off switch: applies now and is remembered. */
@@ -119,6 +208,8 @@ class AudioEngine {
     } catch {
       /* storage blocked */
     }
+    if (on) this.unlock();
+    else this.silent?.pause();
     this.setMusic(on && this.trackKey !== "none");
     this.setSfx(on);
     if (!on) this.musicOn = false;
@@ -161,7 +252,8 @@ class AudioEngine {
 
   private ensure() {
     if (this.ctx) {
-      if (this.ctx.state === "suspended") void this.ctx.resume();
+      // "suspended" before a tap, or "interrupted" on iPhones after a call or alarm
+      if (this.ctx.state !== "running" && this.ctx.state !== "closed") void this.ctx.resume();
       return this.ctx;
     }
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -414,7 +506,7 @@ class AudioEngine {
     if (!this.sfxOn || !this.ctx) return;
     const ctx = this.ctx;
     // sounds are played from taps/clicks, which is when browsers let audio resume
-    if (ctx.state === "suspended") void ctx.resume();
+    if (ctx.state !== "running") void ctx.resume();
     const t = ctx.currentTime + 0.005;
     const vol = opts.vol ?? 1;
     const out = this.sfxBus;

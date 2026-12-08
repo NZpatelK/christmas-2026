@@ -7,6 +7,7 @@ import { prefersReducedMotion } from "@/hooks/useReducedMotion";
 import { FairyLights } from "@/components/scene/Backdrop";
 import { ChristmasTree, HangingBaubles } from "./ChristmasDecorations";
 import ClosingSign from "@/components/season/ClosingSign";
+import { onSiteReady } from "@/lib/ready";
 
 /** The welcome: Merry Christmas, a glowing tree, fairy lights and baubles to jingle. */
 export default function ChristmasHero() {
@@ -17,14 +18,16 @@ export default function ChristmasHero() {
       const q = gsap.utils.selector(root);
       const reduced = prefersReducedMotion();
       const title = SplitText.create(q("[data-hero-title] [data-split]"), { type: "chars", charsClass: "char inline-block" });
-      gsap
-        .timeline({ defaults: { ease: "expo.out" } })
+      // the entrance waits until the visitor has opened the site from the loading screen
+      const intro = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } });
+      intro
         .from(q("[data-eyebrow]"), { y: 20, autoAlpha: 0, duration: 1 }, 0.2)
         .from(title.chars, { yPercent: 110, rotate: 8, autoAlpha: 0, stagger: 0.035, duration: reduced ? 0.01 : 1.2 }, 0.3)
         .from(q("[data-hero-script]"), { y: 40, scale: 0.9, autoAlpha: 0, filter: "blur(10px)", duration: 1.6 }, 0.75)
         .from(q("[data-hero-copy] > *"), { y: 24, autoAlpha: 0, stagger: 0.12, duration: 1 }, 1.1)
         .from(q("[data-tree]"), { y: 80, scale: 0.85, autoAlpha: 0, transformOrigin: "50% 100%", duration: reduced ? 0.01 : 1.8, ease: "back.out(1.2)" }, 0.4)
         .from(q("[data-hang]"), { yPercent: -100, autoAlpha: 0, stagger: 0.12, duration: 1.4, ease: "elastic.out(1, 0.5)" }, 0.8);
+      return onSiteReady(() => intro.play());
     },
     { scope: root },
   );

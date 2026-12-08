@@ -221,3 +221,27 @@ body {
 @media (prefers-reduced-motion: reduce) {
   [class*="sign-sway"] { animation: none !important; }
 }
+
+/* the Christmas loading screen */
+@keyframes loader-fall {
+  to { transform: translate3d(3vw, 106vh, 0); }
+}
+@keyframes loader-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+@keyframes loader-glow {
+  0%, 100% { opacity: 0.7; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+@keyframes loader-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+.loader-flake { animation: loader-fall linear infinite; }
+.loader-twinkle { animation: loader-twinkle 1.6s ease-in-out infinite; }
+.loader-glow { animation: loader-glow 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.loader-in { animation: loader-in 0.7s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .loader-flake, .loader-twinkle, .loader-glow, .loader-in { animation: none !important; }
+  .loader-flake { display: none; }
+}
