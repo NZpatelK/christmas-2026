@@ -36,9 +36,10 @@ function Countdown({ ms }: { ms: number }) {
 }
 
 /**
- * The sign in the hero: a notice from Santa's Post Office. Until 26 December
- * it's a gentle "open for Christmas only"; from then on it's the last post
- * call, with a live countdown to midnight on 31 December (NZ time).
+ * The sign in the hero: a notice from Santa's Post Office. Before the
+ * countdown starts it's a gentle "open for Christmas only"; from then on it's
+ * the last post call, with an apology for closing early (tonight instead of
+ * 31 December) and a live countdown to midnight, NZ time.
  */
 export default function ClosingSign() {
   const t = useNow();
@@ -61,12 +62,17 @@ export default function ClosingSign() {
                 <span aria-hidden>🔔</span> Last post call!
               </p>
               <h2 id="closing-title" className="mt-3 font-display text-[1.8rem] leading-[1.1]">
-                Santa&apos;s Post Office is <em className="text-[#b3344f]">closing</em> <span aria-hidden>🎅</span>
+                Santa&apos;s Post Office closes <em className="text-[#b3344f]">tonight</em> <span aria-hidden>🎅</span>
               </h2>
-              <p className="mx-auto mt-2 max-w-[21rem] text-pretty text-[0.8rem] leading-relaxed text-[#2b2320]/75">
-                The elves are packing the last mail sacks and the reindeer are heading home for a well-earned rest. At midnight on 31 December (NZ time) the
-                doors close and every card and reply melts away like snow, so save yours as a picture before the last bell rings.
-              </p>
+              <div className="mx-auto mt-3 max-w-[21rem] rounded-2xl border border-[#b3344f]/30 bg-[#b3344f]/[0.07] px-4 py-3 text-left" data-apology>
+                <p className="font-display text-base leading-snug text-[#b3344f]">
+                  <span aria-hidden>🙏</span> We&apos;re so sorry!
+                </p>
+                <p className="mt-1 text-pretty text-[0.8rem] leading-relaxed text-[#2b2320]/80">
+                  We planned to stay open until 31 December, but we have to close early: <strong>tonight at midnight (NZ time)</strong>. Every card and
+                  reply will be wiped by tomorrow, so please save yours as a picture today.
+                </p>
+              </div>
               <p className="mt-4 font-mono text-[0.55rem] uppercase tracking-[0.3em] text-[#2b2320]/55">Until the doors close</p>
               <Countdown ms={CLOSES_AT - t} />
               <p className="mt-4 text-[0.8rem] leading-snug text-[#2b2320]/80">
@@ -83,7 +89,7 @@ export default function ClosingSign() {
                 Open for Christmas only <span aria-hidden>🎅</span>
               </h2>
               <p className="mx-auto mt-2 max-w-[21rem] text-pretty text-[0.8rem] leading-relaxed text-[#2b2320]/75">
-                The elves are sorting cards day and night! Santa&apos;s Post Office closes its doors at midnight on 31 December (NZ time), when every card
+                The elves are sorting cards day and night! Santa&apos;s Post Office closes its doors at midnight tonight (NZ time), when every card
                 and reply is tucked away for good, so save your favourites as a picture.
               </p>
               <p className="mt-3 text-balance text-[0.8rem] text-[#2b2320]/80">

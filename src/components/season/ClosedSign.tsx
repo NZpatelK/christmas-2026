@@ -39,6 +39,10 @@ export default function ClosedSign() {
                 The last letter has been delivered, the mail sacks are empty and the elves have hung up their hats. The reindeer are fast asleep in the
                 stables, and Santa has locked the post office door for another year.
               </p>
+              <p className="rounded-2xl border border-[#b3344f]/25 bg-[#b3344f]/[0.06] px-4 py-3" data-apology>
+                <strong className="text-[#b3344f]">🙏 We&apos;re sorry we closed early.</strong> We meant to stay open until 31 December, but we had to close
+                on the night of 17 December instead. Thank you for understanding.
+              </p>
               <p>Thank you for every card, every gift and every reply you sent this Christmas. You filled the season with so much love. 💛</p>
               <p>
                 As promised, every card and reply has melted away like footprints in fresh snow, so your words stay private forever. If you saved your card as

@@ -367,7 +367,7 @@ export default function ChristmasCardCreator() {
       >
         <p>
           This is a little pop-up website, here for the festive season only. On {CLOSING_DAY} we&apos;ll gently tidy everything away: every card and reply is
-          deleted, and the site closes for the new year.
+          deleted, and the site closes at midnight tonight (NZ time).
         </p>
         <p>
           Your card will keep sparkling until then. To keep the memory forever, save it as a picture once your link is ready, or any time from your inbox.

@@ -116,7 +116,7 @@ export default function ShareCard({ created }: { created: Created }) {
         <div className="rounded-2xl border border-gold/30 bg-gold/5 p-4">
           <p className="font-display text-xl text-snow">🗓️ Here for Christmas only</p>
           <p className="mt-1 text-xs leading-relaxed text-champagne/70">
-            This website is only open for Christmas 2026. All cards and replies are deleted on <strong className="text-champagne">{CLOSING_DAY}</strong> and the site closes in the new year.
+            This website is only open for Christmas 2026. All cards and replies are deleted on <strong className="text-champagne">{CLOSING_DAY}</strong> and the site closes tonight at midnight (NZ time).
             Save a copy of your card to keep the memory, and come back to your inbox before then.
           </p>
           <div className="mt-3">

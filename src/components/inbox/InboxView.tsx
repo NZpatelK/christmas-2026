@@ -99,7 +99,7 @@ export default function InboxView({ record, sealedReplies }: { record: CardRecor
 
       <p className="mt-6 rounded-2xl border border-gold/25 bg-gold/5 px-4 py-3 text-sm leading-relaxed text-champagne/80">
         🗓️ This website is only here for Christmas 2026. Your card and every reply are deleted on <strong className="text-champagne">{CLOSING_DAY}</strong> and the site
-        closes in the new year. Save them to keep the memory.
+        closes tonight at midnight (NZ time). Save them to keep the memory.
       </p>
 
       <section aria-label="Replies" className="mt-10 flex flex-col gap-5">

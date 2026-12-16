@@ -4,7 +4,7 @@ import { isClosed } from "@/lib/season";
 const CLOSED_MESSAGE = "Santa's Post Office has closed for the year. Thank you for every card! 🎅";
 
 /**
- * Once Santa's Post Office has closed (midnight, 31 December 2026, NZ time)
+ * Once Santa's Post Office has closed (midnight, 17 December 2026, NZ time)
  * the whole site is shut: every page, whatever its address, shows only the
  * farewell sign, and every API refuses with 410 Gone. The one exception is
  * the end-of-season wipe, which must keep working. Before closing time,

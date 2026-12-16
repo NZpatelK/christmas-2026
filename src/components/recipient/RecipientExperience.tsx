@@ -174,7 +174,7 @@ export default function RecipientExperience({ card, id, cardKey, start, preview 
       >
         <p>
           {card.from ? `${card.from} made` : "Someone made"} this just for you on a Christmas-only website. It&apos;s here for the festive season, and on {CLOSING_DAY}{" "}
-          every card is gently cleared away as the site closes for the new year.
+          every card is gently cleared away as the site closes at midnight tonight (NZ time).
         </p>
         <p>Save a picture of your card so you can keep it always{card.from ? `, and if you'd like, send ${card.from} a reply before then.` : "."}</p>
       </FriendlyNote>

@@ -13,7 +13,7 @@ export default function Footer() {
         <a href="#create" className="hover:text-gold">Create a card</a>
       </nav>
       <p className="mx-auto mt-8 max-w-md text-xs leading-relaxed text-champagne/55">
-        🗓️ This website is only here for Christmas 2026. All cards and replies are deleted on {CLOSING_DAY} and the site closes in the new year, so save your
+        🗓️ This website is only here for Christmas 2026. All cards and replies are deleted on {CLOSING_DAY} and the site closes tonight at midnight (NZ time), so save your
         cards to keep them.
       </p>
       <p className="mt-4 text-[0.7rem] text-champagne/35">Made with ✦ and a lot of cocoa. No sign-up, no tracking.</p>
