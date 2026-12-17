@@ -1,6 +1,5 @@
 # Christmas · greetings & gifts
 
-**Live at https://christmas-2026-nz.vercel.app**
 
 An interactive Christmas website: a festive welcome, a heartfelt "spirit of Christmas" section, and a card & gift maker that creates a unique link. The person who receives it opens a wrapped present or a sealed envelope, sees the gift and the card, and can send a reply.
 
