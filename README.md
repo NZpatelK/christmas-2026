@@ -14,9 +14,9 @@
 ![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white)
 
-🔗 **[christmas-2026-nz.vercel.app](https://christmas-2026-nz.vercel.app)** · 📸 Sister project: **[Santa's Photobooth](https://christmas-photobooth-2026.vercel.app)**
+🌙 **A seasonal pop-up that has now closed.** It ran for Christmas 2026 and closed on 17 December 2026, with every card and reply wiped as promised. The website is no longer online, but the code is all here and runs locally (see [🚀 Run it locally](#-run-it-locally)).
 <br />
-<sub>🌙 A seasonal pop-up: it ran for Christmas 2026 and closed on 17 December 2026, with every card and reply wiped as promised.</sub>
+📸 Sister project: **Santa's Photobooth** (also closed)
 
 </div>
 
@@ -91,7 +91,7 @@ The "Save the card" button draws the cover, message and gift into a PNG **in the
 
 ## 📸 Santa's Photobooth
 
-The companion project is **[Santa's Photobooth](https://christmas-photobooth-2026.vercel.app)**: it lets two people who are miles apart take a festive photo strip *together*, live in the browser over **WebRTC**, with nothing to install and no account. Together the two sites make a small Christmas toolkit for staying close to the people you love. 💛
+The companion project is **Santa's Photobooth**, which has also closed: it let two people who are miles apart take a festive photo strip *together*, live in the browser over **WebRTC**, with nothing to install and no account. Together the two sites made a small Christmas toolkit for staying close to the people you love. 💛
 
 ## 🚀 Run it locally
 
