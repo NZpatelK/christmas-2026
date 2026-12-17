@@ -1,126 +1,166 @@
-# Christmas · greetings & gifts
+<div align="center">
 
+<img src="promo/christmas-ad-cover-landscape-16x9.jpg" alt="Christmas 2026: make someone's Christmas" width="720" />
 
-An interactive Christmas website: a festive welcome, a heartfelt "spirit of Christmas" section, and a card & gift maker that creates a unique link. The person who receives it opens a wrapped present or a sealed envelope, sees the gift and the card, and can send a reply.
+# 🎄 Christmas 2026 · Send a card with a gift inside 🎁
 
-> **This site is only here for Christmas 2026.** It closes at **midnight on 31 December 2026 (NZ time)** (`CLOSES_AT` in `src/lib/cards.ts`). At that moment:
->
-> - **every card and reply is wiped automatically**: Vercel Cron calls `/api/cron/wipe` (see `vercel.json`), and the closed page calls it again as a backstop. Optionally, `supabase/auto-wipe.sql` schedules the same wipe inside Supabase;
-> - the whole site shuts down (`src/proxy.ts`): every address shows only the **"Santa's Post Office is closed · farewell & thank you!"** sign, and every API answers 410 Gone, so no card, reply or inbox can be reached or made. Only the wipe itself keeps working.
->
-> Before then, a notice from **Santa's Post Office** hangs in the homepage hero ("Open for Christmas only"). From **26 December** (midnight, NZ time; `COUNTDOWN_FROM`) it becomes the **"Last post call!"** closing-down announcement with a live days / hours / minutes / seconds countdown, and visitors are reminded on the share step, the card itself and the inbox that they can **save their card as a picture** to keep.
->
-> To try the closed site locally: `TEST_CLOSES_AT=1 npx next start` (ignored on the live site). Use a test database (`DATABASE_PATH=/tmp/test.db`), because the wipe is real.
+### 💌 A Christmas card website where every card hides a present 🎅
 
-## What's inside
+![Next.js](https://img.shields.io/badge/Next.js_16-000000?logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?logo=tailwindcss&logoColor=white)
+![GSAP](https://img.shields.io/badge/GSAP-0AE448?logo=greensock&logoColor=black)
+![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white)
 
-**Sound & music**: sound is **on by default** and starts on the visitor's first tap or key press, because browsers block audio before that. The sound button switches it off, and the choice is remembered. A music menu in the top bar lets anyone change the song. Every tune is synthesised live, with no audio files: an original music-box lullaby plus public-domain carols (Jingle Bells, Silent Night, Deck the Halls, We Wish You a Merry Christmas).
+🔗 **[christmas-2026-nz.vercel.app](https://christmas-2026-nz.vercel.app)** · 📸 Sister project: **[Santa's Photobooth](https://christmas-photobooth-2026.vercel.app)**
+<br />
+<sub>🌙 A seasonal pop-up: it ran for Christmas 2026 and closed on 17 December 2026, with every card and reply wiped as promised.</sub>
 
-**Homepage (`/`)**
-- **Christmas welcome**: "Merry Christmas!", glowing fairy lights, a twinkling tree, baubles you can tap to make them chime, snowfall and sound (on by default, with an off switch).
-- **The spirit of Christmas**: a note that lights up word by word as you scroll, six illustrated reminders (time together, kindness, memories…), floating decorations and a carousel of quotes.
-- **Create your own card & gift**, in four steps with a live preview:
-  1. **Design**: 10 original card designs (Elegant, Winter Wonderland, Tree & Baubles, Minimalist, Cute Friends, Santa, Reindeer, Funny, Romantic, Family).
-  2. **Message**: to, from, optional title, a handwritten-style message with "Inspire me" ideas, and up to 6 emoji decorations.
-  3. **Gift & music**: just the card, an emoji gift (🎁 ❤️ 🧸 🌹 ⭐ 🎄 ❄️ 🍫 🦌), an illustrated cuddly friend (teddy, penguin, bunny, stocking, gingerbread, snowman) or a mystery box. Choose an opening effect (confetti, hearts, sparkles, snow), whether it wriggles first, the **wrapping paper** (matching the card, ruby, evergreen, snowy, candy cane, golden, starry night, sweetheart or kraft & twine) and an optional hidden message. Then pick the **song** that plays when they open it.
-  4. **Send**: preview the card, test the gift, edit, then **Create my link**. Share by copying, the device share sheet, WhatsApp, Facebook or email.
-- **Save the card**: a "Save the card" button (on the share step, on the opened card, and in the inbox, with the replies) draws a keepsake picture of the cover, message and gift in the browser and downloads it as a PNG.
-- **My cards**: cards sent from this browser are listed in the top bar with reply counts.
+</div>
 
-**Shared links**
-| Route | What it is |
+---
+
+> 👋 **Hi, I'm Karan Patel (NZ).** I designed, built and shipped this project on my own: the idea, the visuals, the code, the music and the launch. This README explains what it does, how it's built, and the engineering choices behind it.
+
+---
+
+## ✨ What it is
+
+Text messages saying "Merry Christmas" all look the same, so I built a small, magical website that lets anyone **make a personal Christmas card with a gift inside** and send it as a link. No app, no sign-up and no cost.
+
+1. 🎨 **Design**: pick one of **10 original card designs**, write a message (with "Inspire me" ideas) and add emoji decorations.
+2. 🎁 **Add a gift**: an emoji gift, an illustrated cuddly friend 🧸 or a mystery box, wrapped in your choice of paper, with an opening effect (confetti 🎉, hearts 💖, sparkles ✨, snow ❄️) and a hidden note.
+3. 🎵 **Pick a song** that plays when it's opened.
+4. 🔗 **Share the link** by WhatsApp, email, the share sheet or copy and paste.
+
+The person who receives it **unwraps a present 🎁 (or opens a sealed envelope ✉️)**, watches the card open with music and effects, and can **💌 send a reply**. The sender reads replies in a private inbox, and anyone can **save the card as a picture 🖼️** to keep.
+
+## 🌟 Highlights
+
+| | |
 | --- | --- |
-| `/gift/<id>#<card key>` | Opens with the wrapped present, then the card |
-| `/card/<id>#<card key>` | Opens with the sealed envelope (cards without a gift) |
-| `/inbox/<id>/<inbox key>#<card key>` | The sender's private reply inbox. Only the inbox key's hash is stored |
+| 🔐 **End-to-end encrypted** | Cards are encrypted in the browser. The server and the database only ever see scrambled text. |
+| 🎶 **Music with zero audio files** | Every song is synthesised live with the Web Audio API: an original lullaby plus public-domain carols. |
+| 📱 **Mobile-first** | Designed for phones first, then tablets and desktops. Respects `prefers-reduced-motion`. |
+| 🎨 **100% original artwork** | Every card, gift, envelope and decoration is hand-made SVG. No stock images. |
+| 🧑‍🤝‍🧑 **No accounts** | Zero sign-up on either side. Capability links do the job of logins. |
+| 🗓️ **Privacy by design** | A seasonal site that wipes all data automatically when it closes. |
 
-### Privacy: cards are end-to-end encrypted
+## 🛠️ Tech stack
 
-- The card (names, message, gift, hidden note) is encrypted **in the sender's browser** with AES-256-GCM, using a random key made for that card.
-- The key travels only in the link's `#fragment`, which browsers never send to a server. So the database, the server logs and anyone with database access only see scrambled text.
-- Replies are encrypted in the recipient's browser with the same key, so only the sender (with the inbox link) can read them.
-- **Share the whole link.** If an app cuts off the part after `#`, the card can't be opened, and the page says so. Some Facebook shares may do this. Copy, WhatsApp, email and the share sheet keep it.
-- The inbox needs two secrets: the inbox key in the path, which the server checks, and the card key after the `#`.
-- The Supabase tables have row-level security with no policies, and grants are revoked from `anon` and `authenticated`. Only the server, using the secret key, can reach them.
-- Pages send `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, `nosniff`, a locked-down `Permissions-Policy`, and `noindex` on shared and inbox pages.
+- ⚛️ **Next.js 16** (App Router, Partial Prerendering, Turbopack, React Compiler) and **React 19**
+- 🎨 **Tailwind CSS 4** and **GSAP** for animation
+- 🔒 **Web Crypto API** (AES-256-GCM) for end-to-end encryption
+- 🔊 **Web Audio API** for live synthesised music and sound effects
+- 🗄️ **Supabase (Postgres)** in production, with **Upstash Redis** and **local SQLite** (`node:sqlite`) as drop-in alternatives
+- ▲ **Vercel** hosting, with **Vercel Cron** for scheduled jobs
+- 🟦 **TypeScript** throughout (about 7,800 lines across 77 files)
 
-The recipient sees "Someone special has sent you a Christmas surprise!", opens it, and can **💌 Send a Reply** with a name, message and emojis. No accounts are needed on either side.
+## 🧠 Engineering decisions I'm proud of
 
-All artwork is original SVG drawn for this project. No third-party product images are used.
+### 🔐 1. The server can't read anyone's card
+Each card is encrypted **in the sender's browser** with a fresh random AES-256-GCM key. The key travels only in the link's `#fragment`, which browsers never send to a server, so the database, the logs and even I only see ciphertext. Replies are encrypted with the same key, so only the sender can read them.
 
-## Running it
+- The sender's inbox needs **two secrets**: an inbox key that the server checks (only its hash is stored, and it's compared in constant time) and the card key in the fragment.
+- Database tables use **row-level security with no policies**, and public roles have no grants. Only the server can reach them.
+- There are hardened headers (`no-referrer`, `DENY` framing, `nosniff`, a locked-down `Permissions-Policy`) and `noindex` on private pages.
+- A honeypot field, per-IP rate limiting, request size limits and cryptographically random IDs keep out abuse.
+
+### 🎵 2. A music box written in code
+There are no MP3s: `src/lib/music.ts` is a small songbook (notes, chords and tempo), and `src/lib/audio.ts` is a synthesiser that plays bells, arpeggios, bass and sleigh bells live. That keeps the site light and the music royalty-free.
+
+### 📱 3. Fixing "I can't hear the music on my phone" 🐛
+Real users reported silence on phones, so I investigated:
+- Mobile browsers only allow audio after a **real tap** (`pointerup`, `touchend` or `click`, not `pointerdown`). I proved this with an automated test and moved the audio unlock onto the right events.
+- **iPhones mute Web Audio when the silent switch is on.** The site now asks for "playback" audio, or plays a tiny silent loop so iOS treats it as media.
+- I added a festive **loading screen 🎄** that prepares fonts, images and the audio engine, then starts everything with one "🎁 Open the Christmas magic" tap. That tap guarantees the music plays.
+- I verified the fix in headless Chrome with phone emulation and an audio-level meter: silent before the tap, playing after it.
+
+### 🗓️ 4. A website with an end date
+This was always a **seasonal pop-up**, so the whole lifecycle is built in:
+- 🔔 A "Last post call!" sign in the hero, with a **live countdown**.
+- 🧹 At closing time **Vercel Cron wipes every card and reply**, with a backup run and a backstop on the farewell page.
+- 🚪 A proxy then **shuts the whole site**: every address shows a farewell sign and every API returns `410 Gone`.
+
+When plans changed and I had to **close early** (17 December instead of 31 December 🙏), it took a few constant changes plus an apology on both signs, because the dates live in one place. I could test the closing safely on my machine with a `TEST_CLOSES_AT` switch and a throwaway database.
+
+### 🖼️ 5. Save the card as a keepsake
+The "Save the card" button draws the cover, message and gift into a PNG **in the browser** (`html-to-image`), so people keep their memories after the data is gone.
+
+## 📸 Santa's Photobooth
+
+The companion project is **[Santa's Photobooth](https://christmas-photobooth-2026.vercel.app)**: it lets two people who are miles apart take a festive photo strip *together*, live in the browser over **WebRTC**, with nothing to install and no account. Together the two sites make a small Christmas toolkit for staying close to the people you love. 💛
+
+## 🚀 Run it locally
 
 ```bash
 npm install
 npm run dev        # http://localhost:3000
+```
+
+```bash
 npm run build && npm start
 ```
 
-Requires **Node 22.5+**, for the built-in `node:sqlite`.
+Requires **Node 22.5+** (for the built-in `node:sqlite`). With no database variables set, it uses local SQLite at `./data/christmas.db` (or set `DATABASE_PATH`), so it runs with zero setup.
 
-## Storage & deploying to Vercel
+To preview the "closed" farewell page with a throwaway database (the wipe is real):
 
-Cards and replies are stored on the server, never only in the browser. The app picks the first database that's configured:
+```bash
+DATABASE_PATH=/tmp/test.db TEST_CLOSES_AT=1 npm start
+```
 
-1. **Supabase (recommended, for Vercel).**
-   1. In Supabase, open **SQL Editor → New query**, paste [`supabase/schema.sql`](supabase/schema.sql) and click **Run**. This creates `christmas_cards` and `christmas_replies` with row-level security on. The public anon key can't touch them; only the website's server can.
-   2. From **Project Settings → API Keys**, copy the project URL and the **secret** key (`sb_secret_…`; the legacy `service_role` key also works).
-   3. Put them in `.env.local` for local development (see [`.env.example`](.env.example)), and in **Vercel → Project → Settings → Environment Variables**:
-      ```
-      SUPABASE_URL=https://your-project-ref.supabase.co
-      SUPABASE_SECRET_KEY=sb_secret_...
-      ```
-      Never give the secret key a `NEXT_PUBLIC_` prefix: it must stay on the server. `SUPABASE_SERVICE_ROLE_KEY` and `NEXT_PUBLIC_SUPABASE_URL`, the names Vercel's Supabase integration uses, are accepted too.
-   4. Redeploy so Vercel picks up the variables.
-   5. To delete everything when Christmas is over, see the end of `schema.sql`. It has a one-line `truncate` and an optional `pg_cron` job for 31 December.
+<details>
+<summary>🗄️ <b>Storage and deploying to Vercel</b></summary>
+
+The app uses the first database that's configured:
+
+1. **Supabase (used in production).** Run [`supabase/schema.sql`](supabase/schema.sql) in the SQL Editor. Then set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in `.env.local` and in Vercel's environment variables. Never give the secret key a `NEXT_PUBLIC_` prefix. `SUPABASE_SERVICE_ROLE_KEY` and `NEXT_PUBLIC_SUPABASE_URL` (the names Vercel's integration uses) also work.
 2. **Upstash Redis**: `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
-3. **Local SQLite** (no variables set): `./data/christmas.db`, or set `DATABASE_PATH`. Good for local development or a server with a disk. On Vercel it is refused with a clear error, because files there don't last.
+3. **Local SQLite**: the default. It is refused on Vercel, because files there don't last.
 
-Optionally set `NEXT_PUBLIC_SITE_URL` (for example `https://your-domain.com`) for link previews. On Vercel it defaults to the production URL.
+Optionally set `NEXT_PUBLIC_SITE_URL` for link previews. Rate limiting is in memory, so each Vercel instance counts on its own.
 
-Rate limiting is kept in memory, so on Vercel each server instance counts on its own. That's fine for normal use, but it isn't a hard limit.
+The closing time is `CLOSES_AT` in `src/lib/cards.ts`, and the wipe schedule is in `vercel.json`. `supabase/auto-wipe.sql` can schedule the same wipe inside Supabase.
 
-## API
+</details>
+
+<details>
+<summary>🔌 <b>API</b></summary>
 
 | Method | Path | Notes |
 | --- | --- | --- |
-| `POST` | `/api/cards` | `{ sealed, kind }`. Stores an encrypted card. Returns `{ id, path, inboxPath }` (410 once the site has closed) |
+| `POST` | `/api/cards` | `{ sealed, kind }`. Stores an encrypted card and returns `{ id, path, inboxPath }` |
 | `POST` | `/api/cards/<id>/replies` | `{ sealed }`. Adds an encrypted reply |
-| `GET` | `/api/cards/<id>/replies` | Lists the encrypted replies. Requires the `x-inbox-key` header |
+| `GET` | `/api/cards/<id>/replies` | Lists encrypted replies. Needs the `x-inbox-key` header |
+| `GET` | `/api/cron/wipe` | The end-of-season wipe. It does nothing before closing time |
 
-Built-in protection:
-- Cards and replies are encrypted in the browser (`src/lib/crypto.ts`). The server checks only the envelope's shape and size, and the contents are validated after unlocking (`src/lib/cards.ts`).
-- Request bodies have size limits.
-- Requests are rate-limited per IP (in memory, so per instance).
-- A honeypot field catches bots.
-- IDs come from cryptographically random bytes.
-- Inbox keys are compared in constant time.
+Shared links: `/gift/<id>#<key>` (present first), `/card/<id>#<key>` (envelope) and `/inbox/<id>/<inbox key>#<key>` (the sender's private inbox).
 
-## Code map
+</details>
+
+<details>
+<summary>🗺️ <b>Code map</b></summary>
 
 ```
-src/app/                    page.tsx (home), card/[id], gift/[id], inbox/[id]/[key], api/…
-src/components/home/        Nav, ChristmasHero, ChristmasDecorations, ChristmasInspiration, ChristmasQuotes, Footer
-src/components/creator/     ChristmasCardCreator, ChristmasCardTemplates, CardPersonalisation, GiftSelector,
-                            CardPreview, PreviewModal, ShareCard, SentCards, InboxActions
-src/components/recipient/   SharedCardPage, SealedSurprise, RecipientExperience, CardStage, GiftStage, ReplyToCard
-src/components/card/        CardCover (+ covers-extra), CardInside, Envelope, Present, boxes, Keepsake, templates
-src/components/inbox/       InboxView (unlocks the inbox in the browser)
-src/components/gifts/       GiftArt (illustrated gifts), catalog
-src/lib/                    cards (shared model + validation), crypto, music, server/db, server/rate-limit, audio, fx, gsap
+src/app/                    page.tsx (home), card/[id], gift/[id], inbox/[id]/[key], closed, api/…
+src/proxy.ts                shuts the site at closing time
+src/components/home/        Loader, Nav, ChristmasHero, ChristmasInspiration, ChristmasQuotes, Footer
+src/components/creator/     the 4-step card & gift maker, live preview, sharing, sent cards
+src/components/recipient/   the unwrapping experience, card and gift stages, replies
+src/components/card/        card covers, envelope, present, keepsake picture, templates
+src/components/season/      the closing sign with countdown, the farewell sign, wipe backstop
+src/lib/                    cards (model + validation), crypto, audio, music, ready, season, server/db
 ```
 
-Built with Next.js 16, React 19, Tailwind CSS 4 and GSAP. The site is mobile-first, respects `prefers-reduced-motion`, and plays sound from the first tap (it can be switched off).
+</details>
 
-## Copyright
+## 📬 Get in touch
 
-© 2026 Karan Patel NZ. All rights reserved. See [`LICENSE`](LICENSE).
+I enjoy building delightful, polished products end to end, from the first sketch to a launched site with real users. If you'd like to talk about this project or a role, please get in touch through LinkedIn: **Karan Patel NZ**. 🤝
 
-The site shows this notice in several places:
-- in the footer;
-- in the page metadata (`author`, `creator`, `publisher`, a `copyright` meta tag and schema.org `copyrightHolder`);
-- under the opened card and in the inbox;
-- on every saved keepsake picture.
+---
 
-The owner's name lives in one place: `src/lib/brand.ts`.
-
+© 2026 **Karan Patel NZ**. All rights reserved. See [`LICENSE`](LICENSE). 🎅✨
